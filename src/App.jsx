@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
-import './App.css'
+import CodeMirror from '@uiw/react-codemirror';
+import { javascript } from '@codemirror/lang-javascript';
+import { python } from '@codemirror/lang-python';
+
+import './App.css';
 
 const starter = `# %% python
 x = 10
@@ -19,7 +23,7 @@ console.log(obj);
 // Try editing either section.
 # %% python
 [x * 2 for x in range(5)]
-`
+`;
 
 function App() {
     const [source, setSource] = useState(starter);
@@ -77,23 +81,20 @@ function App() {
             </header>
 
             <main>
-                <textarea
-                    id="source"
-                    spellCheck="false"
-                    value={source}
-                    onChange={event => setSource(event.target.value)}
-                />
+                <CodeMirror value={source} height="100%" theme="dark" extensions={[javascript(), python()]} onChange={setSource} />
 
                 <aside>
                     <h2>Output</h2>
-                    {output.length ? output.map((row, index) => (
-                        <div key={index} className={`result${row.error ? ' error' : ''}`}>
-                            <div className="line">
-                                {row.line ? `L${row.line} · ${row.language}` : row.language}
+                    {output.length ? (
+                        output.map((row, index) => (
+                            <div key={index} className={`result${row.error ? ' error' : ''}`}>
+                                <div className="line">{row.line ? `L${row.line} · ${row.language}` : row.language}</div>
+                                <div>{row.text}</div>
                             </div>
-                            <div>{row.text}</div>
-                        </div>
-                    )) : <div className="empty">Your results will appear here.</div>}
+                        ))
+                    ) : (
+                        <div className="empty">Your results will appear here.</div>
+                    )}
                 </aside>
             </main>
         </>
