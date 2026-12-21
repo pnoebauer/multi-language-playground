@@ -61,6 +61,10 @@ main .cm-editor, main .cm-gutters {
   background: var(--workspace);
 }
 
+main .cm-editor .cm-scroller {
+  overflow-x: scroll;
+}
+
 main .cm-scroller {
   font-size: 0.9375rem;
   line-height: 1.5;
