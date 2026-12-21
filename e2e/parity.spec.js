@@ -3,9 +3,9 @@ import { platform } from 'node:os';
 import { test, expect, edit } from './fixtures.js';
 
 const mixed = readFileSync('examples/batch.txt', 'utf8').trimEnd();
-const sections = mixed.split(/\n\n(?=#%% )/);
-const python = sections.filter(section => section.startsWith('#%% py'));
-const javascript = sections.filter(section => section.startsWith('#%% js'));
+const sections = mixed.split(/\n\n(?=# \[)/);
+const python = sections.filter(section => section.startsWith('# [Python]'));
+const javascript = sections.filter(section => section.startsWith('# [JavaScript]'));
 
 test.use({ viewport: { width: 1440, height: 1100 } });
 

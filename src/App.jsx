@@ -1,9 +1,9 @@
 import { SplitPane } from './editor/SplitPane.jsx';
 import { useOutput } from './output/useOutput.js';
-import { resultHighlights } from './output/resultHighlights.js';
+import { resultHighlights, preserveOutputLines } from './output/resultHighlights.js';
 import { useState, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
-import { playgroundLanguage, sectionKeys } from './editor/playgroundLanguage.js';
+import { editorExtensions } from './editor/playgroundLanguage.js';
 
 import starter from '../examples/batch.txt?raw';
 import './App.css';
@@ -41,13 +41,13 @@ function App() {
 
             <SplitPane onScrollCapture={syncScroll} left={
                 <CodeMirror
-                    basicSetup={{ foldGutter: false, codeFolding: false }}
+                    basicSetup={{ foldGutter: false, codeFolding: false, tabSize: 4, autocompletion: false }}
                     value={source}
                     ref={editor}
                     className="source"
                     height="100%"
                     theme="dark"
-                    extensions={[playgroundLanguage, sectionKeys]}
+                    extensions={editorExtensions}
                     onChange={setSource}
                 />
             } right={
@@ -55,7 +55,7 @@ function App() {
                     ref={results}
                     className="output"
                     aria-label="Output"
-                    extensions={[resultHighlights]}
+                    extensions={[resultHighlights, preserveOutputLines]}
                     value={output}
                     height="100%"
                     theme="dark"

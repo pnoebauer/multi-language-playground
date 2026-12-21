@@ -1,3 +1,4 @@
+import { EditorState } from '@codemirror/state';
 import { javascriptLanguage } from '@codemirror/lang-javascript';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { Decoration, EditorView } from '@codemirror/view';
@@ -31,4 +32,22 @@ export const resultHighlights = EditorView.decorations.compute(['doc'], ({ doc }
         }
     }
     return Decoration.set(marks, true);
+});
+
+export const preserveOutputLines = EditorState.transactionFilter.of(transaction => {
+    if (!transaction.docChanged) return transaction;
+    const before = transaction.startState.doc;
+    const after = transaction.newDoc;
+    const changes = [];
+    for (let i = 1; i <= Math.min(before.lines, after.lines); i++) {
+        const line = before.line(i);
+        const text = after.line(i).text;
+        if (line.text !== text) changes.push({ from: line.from, to: line.to, insert: text });
+    }
+    if (after.lines > before.lines) {
+        changes.push({ from: before.length, insert: after.sliceString(after.line(before.lines).to) });
+    } else if (after.lines < before.lines) {
+        changes.push({ from: before.line(after.lines).to, to: before.length });
+    }
+    return { changes };
 });

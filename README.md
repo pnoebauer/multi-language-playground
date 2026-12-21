@@ -18,8 +18,8 @@ A full page reload restores the starter example.
 
 ## Sections
 
-Start a section with `#%% py` or `#%% js`. The long names `python` and
-`javascript` also work. Text before the first marker is ignored.
+Start a section with `# [Python]` or `# [JavaScript]`. Legacy markers such as
+`#%% py` and `#%% js` still work. Text before the first marker is ignored.
 
 Each language shares its variables across sections within one run.
 A syntax or runtime error stops that section. Subsequent sections still run.
@@ -27,9 +27,16 @@ The process timeout applies to all sections of a language together.
 
 | Action | macOS | Linux / Windows |
 | --- | --- | --- |
-| Insert Python marker | Cmd+Option+1 | Ctrl+Alt+1 |
-| Insert JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
+| Toggle Python marker | Cmd+Option+1 | Ctrl+Alt+1 |
+| Toggle JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
 | Toggle comment | Cmd+/ | Ctrl+/ |
+
+On a header or its first code line, the same shortcut removes the header.
+The other shortcut switches languages. Elsewhere it inserts a header above the cursor.
+
+Type to see suggestions or press Ctrl+Space. Tab accepts the selected suggestion
+and otherwise indents. Escape dismisses suggestions. Enter indents by four
+spaces inside a Python block.
 
 ## Code map
 

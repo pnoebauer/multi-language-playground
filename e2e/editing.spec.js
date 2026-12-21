@@ -1,0 +1,110 @@
+import { test, expect, edit } from './fixtures.js';
+
+test.beforeEach(async ({ page, appURL }) => {
+    await page.goto(appURL);
+});
+
+test('Enter indents a Python function body', async ({ page }) => {
+    await edit(page, '#%% py\ndef someFct(x):');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('return x * 2');
+    await expect(page.locator('.source .cm-line').last()).toHaveText(/^ {4}return x \* 2$/);
+});
+
+test('section commands keep the visible line in place', async ({ page }) => {
+    await edit(page, '#%% py' + '\n'.repeat(49) + '6*7' + '\n'.repeat(35));
+    const line = page.locator('.source .cm-line').filter({ hasText: '6*7' });
+    await line.click();
+    const pane = page.locator('.source .cm-scroller');
+    const top = await pane.evaluate(el => el.scrollTop);
+    expect(top).toBeGreaterThan(0);
+    for (const digit of [2, 1, 1, 2]) {
+        await page.keyboard.press('ControlOrMeta+Alt+Digit' + digit);
+        await expect(page.locator('.output .cm-line').filter({ hasText: '42' })).toBeVisible();
+        await expect(line).toBeInViewport();
+        expect(await pane.evaluate(el => el.scrollTop)).toBeCloseTo(top, 0);
+    }
+});
+
+test('Enter indents nested Python after a language switch', async ({ page }) => {
+    await edit(page, '#%% js\n1+2\n# [Python]\ndef f(x):\n    if x:');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('return x');
+    await expect(page.locator('.source .cm-line').last()).toHaveText(/^ {8}return x$/);
+});
+
+for (const [language, prefix, expected] of [
+    ['Python', 'prin', 'print'],
+    ['JavaScript', 'cons', 'console'],
+]) {
+    test(language + ' suggests completions and accepts Tab', async ({ page }) => {
+        await edit(page, '# [' + language + ']\n');
+        await page.keyboard.type(prefix);
+        await expect(page.getByRole('option', {name: expected, exact: true})).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('.source .cm-line').last()).toHaveText(expected);
+    });
+}
+
+for (const [key, header, other] of [[1, 'Python', 'js'], [2, 'JavaScript', 'py']]) {
+    test(header + ' shortcut switches, removes and restores markers', async ({ page }) => {
+        const toggle = () => page.keyboard.press('ControlOrMeta+Alt+Digit' + key);
+        const rows = page.locator('.source .cm-line');
+        await edit(page, '#%% ' + other + '\n1+2');
+        await toggle();
+        await expect(rows).toHaveText(['# [' + header + ']', '1+2']);
+        await toggle();
+        await expect(rows).toHaveText(['1+2']);
+        await toggle();
+        await expect(rows).toHaveText(['# [' + header + ']', '1+2']);
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(rows).toHaveText(['1+2']);
+    });
+}
+
+test('toggle on the marker itself preserves the line below', async ({ page }) => {
+    await edit(page, '#%% py\n1*2');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ControlOrMeta+Alt+Digit2');
+    await expect(page.locator('.source .cm-line')).toHaveText(['# [JavaScript]', '1*2']);
+    await page.keyboard.press('ControlOrMeta+Alt+Digit2');
+    await expect(page.locator('.source .cm-line')).toHaveText(['1*2']);
+});
+
+test('Enter indents before an existing Python statement', async ({ page }) => {
+    await edit(page, '# [Python]\ndef f(x):\nprint(f(2))');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('return x*2');
+    await expect(page.locator('.source .cm-line').nth(2)).toHaveText(/^ {4}return x\*2$/);
+    await expect(page.locator('.output .cm-line').last()).toHaveText('PY 4');
+});
+
+test('Tab accepts a local function suggestion', async ({ page }) => {
+    await edit(page, '# [Python]\ndef someFct(x):\n    return x*2\n');
+    await page.keyboard.type('someF');
+    await expect(page.getByRole('option', { name: 'someFct' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.source .cm-line').last()).toHaveText('someFct');
+});
+
+test('Ctrl+Space opens suggestions and Escape leaves Tab available for indentation', async ({ page }) => {
+    await edit(page, '# [Python]\n');
+    await page.keyboard.press('Control+Space');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.source .cm-line').last()).toHaveText(/^ {4}$/);
+});
+
+test('JavaScript still closes braces and indents the function body', async ({ page }) => {
+    await edit(page, '# [JavaScript]\nfunction twice(x) ');
+    await page.keyboard.type('{');
+    await expect(page.locator('.source .cm-line').last()).toHaveText('function twice(x) {}');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('return x * 2;');
+    await expect(page.locator('.source .cm-line').nth(2)).toHaveText(/^ {4}return x \* 2;$/);
+    await expect(page.locator('.source .cm-line').last()).toHaveText('}');
+});

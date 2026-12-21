@@ -1,4 +1,4 @@
-#%% py
+# [Python]
 def doubled(fn):
     return lambda x: 2 * fn(x)
 
@@ -16,7 +16,7 @@ batch = Batch([1, 2, 3])
 square(4)
 batch.apply(square)
 
-#%% js
+# [JavaScript]
 function doubled(fn) {
   return x => 2 * fn(x);
 }
@@ -30,10 +30,10 @@ const batch = new Batch([1, 2, 3]);
 square(4);
 batch.apply(square);
 
-#%% py
+# [Python]
 total = sum(batch.apply(square))
 {'total': total, 'label': 'batch', 'ok': True}
 
-#%% js
+# [JavaScript]
 const total = batch.apply(square).reduce((a, b) => a + b);
 console.log({ total, label: 'batch', ok: true });
