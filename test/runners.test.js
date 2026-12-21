@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 
+function byLine(stdout) {
+    const rows = {};
+    for (const { line, text } of JSON.parse(stdout).events) (rows[line] ??= []).push(text);
+    return rows;
+}
+
 function execute(language, sections) {
     const python = language === 'python';
     const stdout = execFileSync(python ? 'python3' : process.execPath,
         [python ? 'runners/python.py' : 'runners/javascript.js'],
         { input: JSON.stringify(sections), timeout: 5000 });
-    return JSON.parse(stdout).outputs;
+    return byLine(stdout);
 }
 
 for (const language of ['python', 'javascript']) {

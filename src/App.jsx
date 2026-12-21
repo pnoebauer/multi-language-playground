@@ -29,14 +29,21 @@ function App() {
     }
 
     const [source, setSource] = useState(starter);
-    const output = useOutput(source);
+    const [position, setPosition] = useState('line');
+    const output = useOutput(source, position);
 
     return (
         <>
             <header>
                 <h1>Multi-language Playground</h1>
                 <span className="hint">Runs automatically as you type.</span>
-                <strong className="output-title">OUTPUT</strong>
+                <label className="output-title">
+                    Output by
+                    <select value={position} onChange={event => setPosition(event.target.value)}>
+                        <option value="line">Source line</option>
+                        <option value="call">Call site</option>
+                    </select>
+                </label>
             </header>
 
             <SplitPane onScrollCapture={syncScroll} left={
@@ -53,6 +60,10 @@ function App() {
             } right={
                 <CodeMirror
                     ref={results}
+                    onUpdate={({ docChanged }) => {
+                        if (!docChanged) return;
+                        syncScroll({ target: editor.current?.view?.scrollDOM });
+                    }}
                     className="output"
                     aria-label="Output"
                     extensions={[resultHighlights, preserveOutputLines]}

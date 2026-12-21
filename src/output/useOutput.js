@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react';
 
-export function formatOutput(source, data) {
-    const lines = source.split('\n').map(() => '');
+export function formatOutput(source, data, position = 'line') {
+    const lines = source.split('\n').map(() => []);
     for (const [language, result] of [['PY', data.python], ['JS', data.javascript]]) {
         if (!result) continue;
-        const outputs = result.error
-            ? { 1: ['Error: ' + result.error] }
-            : JSON.parse(result.stdout).outputs;
-
-        for (const [line, values] of Object.entries(outputs)) {
-            const index = Number(line) - 1;
-            if (index < 0 || index >= lines.length) continue;
-            const text = values.join(' · ').replace(/\r\n?|\n/g, ' ↵ ');
-            const prefix = lines[index] ? lines[index] + ' · ' : '';
-            lines[index] = prefix + language + '  ' + text;
+        const entries = result.error
+            ? [{ line: 1, text: 'Error: ' + result.error }]
+            : JSON.parse(result.stdout).events;
+        for (const entry of entries) {
+            const row = lines[(entry[position] ?? entry.line) - 1];
+            if (!row) continue;
+            const prefix = row.length ? '' : language + '  ';
+            row.push(prefix + entry.text.replace(/\r\n?|\n/g, ' ↵ '));
         }
     }
-    return lines.join('\n');
+    return lines.map(row => row.join(' · ')).join('\n');
 }
 
-export function useOutput(source) {
+export function useOutput(source, position) {
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         if (!import.meta.hot) return;
@@ -42,14 +40,15 @@ export function useOutput(source) {
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Run failed.');
-                if (!signal.aborted) setResult({ source, text: formatOutput(source, data) });
+                if (!signal.aborted) setResult({ source, data });
             } catch (error) {
-                if (!signal.aborted) setResult({ source, text: 'Error: ' + error.message });
+                if (!signal.aborted) setResult({ source, error: 'Error: ' + error.message });
             }
         }
         run();
         return () => controller.abort();
     }, [source, revision]);
     // Keep the scroll range while a new document is running.
-    return result?.source === source ? result.text : source.replace(/[^\n]+/g, '');
+    if (result?.source !== source) return source.replace(/[^\n]+/g, '');
+    return result.error ?? formatOutput(source, result.data, position);
 }

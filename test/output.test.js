@@ -4,8 +4,8 @@ import { formatOutput } from '../src/output/useOutput.js';
 
 test('results preserve blank rows, repeated values and compact labels', () => {
     const data = {
-        python: { stdout: JSON.stringify({ outputs: { 2: ['one', 'two\nthree'] } }) },
-        javascript: { stdout: JSON.stringify({ outputs: { 4: ['4'] } }) },
+        python: { stdout: JSON.stringify({ events: [{ line: 2, text: 'one' }, { line: 2, text: 'two\nthree' }] }) },
+        javascript: { stdout: JSON.stringify({ events: [{ line: 4, text: '4' }] }) },
     };
     assert.equal(formatOutput('#%% py\nx\n#%% js\ny\n', data), '\nPY  one · two ↵ three\n\nJS  4\n');
 });

@@ -5,11 +5,21 @@ import json
 import sys
 import traceback
 
-outputs = {}
+events = []
 
 
-def record(line, value):
-    outputs.setdefault(line, []).append(repr(value))
+def add(line, text):
+    frame = sys._getframe(1)
+    while frame and frame.f_code.co_filename != "<playground>":
+        frame = frame.f_back
+    while frame and frame.f_back and frame.f_back.f_code.co_filename == "<playground>":
+        frame = frame.f_back
+    events.append(dict(line=line, call=frame.f_lineno if frame else line, text=text))
+
+
+def record(line, value, call=False):
+    if not call or value is not None:
+        add(line, repr(value))
 
 
 def tracked_print(*args, sep=" ", end="\n", file=None, flush=False):
@@ -18,7 +28,7 @@ def tracked_print(*args, sep=" ", end="\n", file=None, flush=False):
     buf = io.StringIO()
     print(*args, sep=sep, end="", file=buf)
     line = sys._getframe(1).f_lineno
-    outputs.setdefault(line, []).extend(buf.getvalue().splitlines() or [""])
+    add(line, buf.getvalue())
 
 
 class ShowExpressions(ast.NodeTransformer):
@@ -41,7 +51,7 @@ class ShowExpressions(ast.NodeTransformer):
         expression = self.visit(node.value)
         call = ast.Call(
             func=ast.Name(id="__record", ctx=ast.Load()),
-            args=[ast.Constant(node.lineno), expression],
+            args=[ast.Constant(node.lineno), expression, ast.Constant(isinstance(node.value, ast.Call))],
             keywords=[],
         )
         return ast.copy_location(ast.Expr(value=call), node)
@@ -57,7 +67,7 @@ for section in sections:
         tree = ast.parse(section["code"], filename="<playground>")
         ast.increment_lineno(tree, start - 1)
     except SyntaxError as exc:
-        outputs.setdefault(start + (exc.lineno or 1) - 1, []).append(f"SyntaxError: {exc.msg}")
+        add(start + (exc.lineno or 1) - 1, f"SyntaxError: {exc.msg}")
         continue
 
     try:
@@ -69,15 +79,15 @@ for section in sections:
         with contextlib.redirect_stderr(stderr_buffer):
             exec(compile(tree, "<playground>", "exec"), scope, scope)
     except SyntaxError as exc:
-        outputs.setdefault(exc.lineno or start, []).append(f"SyntaxError: {exc.msg}")
+        add(exc.lineno or start, f"SyntaxError: {exc.msg}")
     except BaseException as exc:
         tb = traceback.extract_tb(exc.__traceback__)
         line = next(
             (frame.lineno for frame in reversed(tb) if frame.filename == "<playground>"), start
         )
-        outputs.setdefault(line, []).append(f"{type(exc).__name__}: {exc}")
+        add(line, f"{type(exc).__name__}: {exc}")
 
     if stderr_buffer.getvalue():
-        outputs.setdefault(start, []).append(stderr_buffer.getvalue().rstrip())
+        add(start, stderr_buffer.getvalue().rstrip())
 
-print(json.dumps({"outputs": outputs}, ensure_ascii=False))
+print(json.dumps({"events": events}, ensure_ascii=False))

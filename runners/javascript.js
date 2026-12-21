@@ -1,25 +1,25 @@
 import process from 'node:process';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import { format, inspect } from 'node:util';
+import { format, inspect, getCallSites } from 'node:util';
 import * as acorn from 'acorn';
 
 const sections = JSON.parse(fs.readFileSync(0, 'utf8'));
-const outputs = {};
+const events = [];
 
-function add(line, text) {
-  (outputs[line] ||= []).push(text);
+function add(line, text, call = line) {
+  events.push({ line, call, text });
 }
 
-function lineFromStack(stack = new Error().stack) {
-  const match = String(stack || '').match(/playground\.js:(\d+):\d+/);
-  return match ? Number(match[1]) : 1;
+function log(...args) {
+  const frames = getCallSites(100).filter(frame => frame.scriptName === 'playground.js');
+  add(frames[0]?.lineNumber ?? 1, format(...args), frames.at(-1)?.lineNumber);
 }
 
 const capturedConsole = Object.fromEntries(
   ['log', 'info', 'warn', 'error'].map((level) => [
     level,
-    (...args) => add(lineFromStack(), format(...args)),
+    log,
   ])
 );
 
@@ -34,13 +34,15 @@ function showExpressions(code, offset) {
 
     const line = node.loc.start.line + offset;
     const expr = code.slice(node.start, node.end).replace(/;\s*$/, '');
-    out = `${out.slice(0, node.start)}__record(${line}, (${expr}));${out.slice(node.end)}`;
+    out = `${out.slice(0, node.start)}__record(${line}, (${expr}), ${node.expression.type === 'CallExpression'});${out.slice(node.end)}`;
   }
   return out;
 }
 
 const context = vm.createContext({
-  __record: (line, value) => add(line, inspect(value)),
+  __record(line, value, call) {
+    if (!call || value !== undefined) add(line, inspect(value));
+  },
   console: capturedConsole,
   setTimeout,
   clearTimeout,
@@ -67,4 +69,4 @@ for (const { code, start } of sections) {
   }
 }
 
-process.stdout.write(JSON.stringify({ outputs }));
+process.stdout.write(JSON.stringify({ events }));

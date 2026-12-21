@@ -24,7 +24,19 @@ h1 {
 
 .output-title {
   margin-inline-start: auto;
-  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: .4em;
+}
+
+.output-title select {
+  font: inherit;
+  color: var(--text);
+  background: var(--workspace);
+  border: thin solid var(--border);
+  border-radius: .35em;
+  padding: .25em .5em;
+  cursor: pointer;
 }
 
 main {
