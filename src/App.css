@@ -33,9 +33,12 @@ button:disabled {
 
 main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 38%);
+  /* grid-template-columns: minmax(0, 1fr) minmax(280px, 38%); */
+  grid-template-columns: auto 1fr;
   height: calc(100vh - 53px);
 }
+
+
 
 #source {
   width: 100%;
@@ -53,11 +56,37 @@ main {
   overflow: auto;
 }
 
-aside {
+/* aside {
   overflow: auto;
   border-left: 1px solid #343840;
   padding: 18px;
+} */
+
+
+.output-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+.output-table td {
+  padding: 7px 0;
+  border-bottom: 1px solid #30343c;
+  vertical-align: top;
+}
+
+.output-table .line {
+  color: #8f98a8;
+  white-space: nowrap;
+  padding-right: 14px;
+  width: 1%;
+}
+
+.output-table .value {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 
 h2 {
   margin: 0 0 12px;
