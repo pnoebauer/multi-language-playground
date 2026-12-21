@@ -1,3 +1,4 @@
+import { suggest } from './completions.js';
 import { acceptCompletion, autocompletion, completeFromList, ifNotIn } from '@codemirror/autocomplete';
 import { isolateHistory } from '@codemirror/commands';
 import { Prec } from '@codemirror/state';
@@ -88,7 +89,7 @@ export const editorExtensions = [
     javascriptLanguage.data.of({
         autocomplete: ifNotIn(['String', 'LineComment', 'BlockComment'], completeFromList(globals)),
     }),
-    autocompletion({ interactionDelay: 0 }),
+    autocompletion({ interactionDelay: 0, filterStrict: true, override: [suggest] }),
     Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
     sectionKeys,
 ];
