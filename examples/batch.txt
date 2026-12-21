@@ -1,0 +1,39 @@
+#%% py
+def doubled(fn):
+    return lambda x: 2 * fn(x)
+
+@doubled
+def square(x):
+    return x ** 2
+
+class Batch:
+    def __init__(self, items):
+        self.items = items
+    def apply(self, fn):
+        return list(map(fn, self.items))
+
+batch = Batch([1, 2, 3])
+square(4)
+batch.apply(square)
+
+#%% js
+function doubled(fn) {
+  return x => 2 * fn(x);
+}
+const square = doubled(x => x ** 2);
+
+class Batch {
+  constructor(items) { this.items = items; }
+  apply(fn) { return this.items.map(fn); }
+}
+const batch = new Batch([1, 2, 3]);
+square(4);
+batch.apply(square);
+
+#%% py
+total = sum(batch.apply(square))
+{'total': total, 'label': 'batch', 'ok': True}
+
+#%% js
+const total = batch.apply(square).reduce((a, b) => a + b);
+console.log({ total, label: 'batch', ok: true });

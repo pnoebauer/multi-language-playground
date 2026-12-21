@@ -1,40 +1,16 @@
+import { splitMixedSource } from './src/sections.js';
+import process from 'node:process';
 import http from 'node:http';
-import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PORT = 4173;
 const MAX_BODY = 1_000_000;
 const RUN_TIMEOUT_MS = 2000;
 
-function splitMixedSource(source) {
-    const lines = source.split(/\r?\n/);
-    const python = lines.map(() => '');
-    const javascript = lines.map(() => '');
-    let language = null;
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const marker = line.match(/^\s*#\s*%%\s*(python|javascript|js)\s*$/i);
-
-        if (marker) {
-            language = marker[1].toLowerCase() === 'python' ? 'python' : 'javascript';
-            continue;
-        }
-
-        if (language === 'python') python[i] = line;
-        if (language === 'javascript') javascript[i] = line;
-    }
-
-    return {
-        python: python.join('\n'),
-        javascript: javascript.join('\n'),
-    };
-}
-
-function runProcess(command, args, source) {
+function runProcess(command, args, sections) {
+    if (!sections.length) return null;
     return new Promise((resolve) => {
         const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
         let stdout = '';
@@ -54,7 +30,7 @@ function runProcess(command, args, source) {
         child.stderr.on('data', (chunk) => (stderr += chunk));
         child.on('error', (error) => finish({ error: error.message }));
         child.on('close', (code) => {
-            finish({ stdout, stderr, exitCode: code });
+            finish(code === 0 ? { stdout } : { error: stderr || 'Runner stopped unexpectedly.' });
         });
 
         const timer = setTimeout(() => {
@@ -62,7 +38,9 @@ function runProcess(command, args, source) {
             finish({ error: `Stopped: execution exceeded ${RUN_TIMEOUT_MS} ms.` });
         }, RUN_TIMEOUT_MS);
 
-        child.stdin.end(source);
+        child.stdin.end(JSON.stringify(sections.map(({ start, lines }) => ({
+            start, code: lines.join('\n'),
+        }))));
     });
 }
 
@@ -74,7 +52,7 @@ function sendJson(res, status, data) {
     res.end(JSON.stringify(data));
 }
 
-const server = http.createServer(async (req, res) => {
+export const server = http.createServer((req, res) => {
     if (req.method === 'POST' && req.url === '/run') {
         let body = '';
         req.setEncoding('utf8');
@@ -95,12 +73,15 @@ const server = http.createServer(async (req, res) => {
                 return sendJson(res, 400, { error: 'Invalid request.' });
             }
 
-            const source = String(payload.source || '');
+            if (typeof payload?.source !== 'string') {
+                return sendJson(res, 400, { error: 'Expected a source string.' });
+            }
+            const source = payload.source;
             const split = splitMixedSource(source);
 
             const [py, js] = await Promise.all([
-                runProcess('python3', [path.join(ROOT, 'python-runner.py')], split.python),
-                runProcess('node', [path.join(ROOT, 'javascript-runner.js')], split.javascript),
+                runProcess('python3', [path.join(ROOT, 'runners/python.py')], split.python),
+                runProcess('node', [path.join(ROOT, 'runners/javascript.js')], split.javascript),
             ]);
 
             sendJson(res, 200, { python: py, javascript: js });
@@ -108,16 +89,12 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        fs.createReadStream(path.join(ROOT, 'index.html')).pipe(res);
-        return;
-    }
-
     res.writeHead(404);
     res.end('Not found');
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-    console.log(`Polyglot Playground running at http://localhost:${PORT}`);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    server.listen(4173, '127.0.0.1', () => {
+        console.log('Playground runner listening at http://127.0.0.1:4173');
+    });
+}

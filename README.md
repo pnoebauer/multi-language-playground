@@ -1,16 +1,44 @@
-# React + Vite
+# Multi-language Playground
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Write Python and JavaScript in one CodeMirror editor. Results appear beside
+the lines that produced them. Use trusted local code only. The interpreters
+run with your user account's permissions.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies with `npm ci` using Node 22.13+ in the Node 22 series.
+Make sure `python3` is on PATH. Start these in separate terminals.
 
-## React Compiler
+1. `npm run runner` starts the local API and watches its Node modules.
+2. `npm run dev` starts Vite. Open the local address it prints.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The editor runs automatically. Saving either interpreter in `runners/`
+also reruns the current document through Vite's development connection.
+A full page reload restores the starter example.
 
-## Expanding the ESLint configuration
+## Sections
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Start a section with `#%% py` or `#%% js`. The long names `python` and
+`javascript` also work. Text before the first marker is ignored.
+
+Each language shares its variables across sections within one run.
+A syntax or runtime error stops that section. Subsequent sections still run.
+The process timeout applies to all sections of a language together.
+
+| Action | macOS | Linux / Windows |
+| --- | --- | --- |
+| Insert Python marker | Cmd+Option+1 | Ctrl+Alt+1 |
+| Insert JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
+| Toggle comment | Cmd+/ | Ctrl+/ |
+
+## Code map
+
+- `examples/batch.txt` is the editable starter and the input for snapshot tests.
+- `src/App.jsx` connects the editor, output and scroll synchronization.
+- `src/editor/` contains the section parser, shortcuts and split pane.
+- `src/output/` submits edits, formats rows and highlights values.
+- `src/sections.js` shares marker syntax between the editor and API.
+- `server.js` handles POST /run and launches the two interpreters in `runners/`.
+- `test/` and `e2e/` cover the execution pipeline and browser respectively.
+
+See [Testing](TESTING.md) for setup and snapshot review.

@@ -1,10 +1,20 @@
 :root {
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: system-ui, sans-serif;
+  --surface: #17191d;
+  --workspace: #1e1e2e;
+  --text: #e8eaf0;
+  --muted: #aeb4c0;
+  --border: #383849;
+  --focus: #72baff;
+  --number: #ffb47d;
+  --string: #a6e3a1;
+  --error: #ff9b9b;
+  --space: 1rem;
 }
 
 body {
   margin: 0;
-  background: #17191d;
-  color: #e8eaf0;
+  background: var(--surface);
+  color: var(--text);
 }

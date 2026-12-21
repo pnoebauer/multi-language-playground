@@ -2,7 +2,29 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'rerun-on-interpreter-change',
+      handleHotUpdate({ file, server }) {
+        if (!file.endsWith('/runners/python.py') && !file.endsWith('/runners/javascript.js')) return
+        server.ws.send({ type: 'custom', event: 'playground:rerun' })
+        return []
+      },
+    },
+  ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// },
+            { name: 'editor', test: /node_modules\/@codemirror\/(view|state|language)\// },
+          ],
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/run': 'http://localhost:4173',
