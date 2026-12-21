@@ -50,27 +50,21 @@ function toggleSection(language) {
     return view => {
         const { doc, selection } = view.state;
         const line = doc.lineAt(selection.main.head);
-        const previous = line.number > 1 ? doc.line(line.number - 1) : null;
-        const marker = sectionLanguage(line.text) ? line : previous;
-        const existing = marker && sectionLanguage(marker.text);
+        const existing = sectionLanguage(line.text);
+        const indent = line.text.search(/\S|$/);
+        const from = line.from + indent;
+        const body = line.text.slice(indent);
+        const prefix = existing ? body.match(/^#.*?\] ?/)?.[0] ?? body : '';
         const header = '# [' + language + ']';
-        const annotations = isolateHistory.of('full');
+        const insert = existing === language.toLowerCase()
+            ? ''
+            : header + (body.length > prefix.length ? ' ' : '');
 
-        if (!existing) {
-            const insert = header + '\n';
-            view.dispatch({
-                annotations,
-                changes: { from: line.from, insert },
-                selection: { anchor: selection.main.head + insert.length },
-            });
-        } else {
-            const remove = existing === language.toLowerCase();
-            const to = remove ? Math.min(marker.to + 1, doc.length) : marker.to;
-            view.dispatch({
-                annotations,
-                changes: { from: marker.from, to, insert: remove ? '' : header },
-            });
-        }
+        view.dispatch({
+            annotations: isolateHistory.of('full'),
+            changes: { from, to: from + prefix.length, insert },
+            selection: { anchor: Math.max(from + insert.length, selection.main.head + insert.length - prefix.length) },
+        });
         return true;
     };
 }

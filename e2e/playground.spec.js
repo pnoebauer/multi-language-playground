@@ -5,11 +5,13 @@ test.beforeEach(async ({ page, appURL }) => {
 });
 
 for (const [language, digit, comment] of [['py', 1, '#'], ['js', 2, '//']]) {
-    test(language + ' shortcut inserts a marker above the current line', async ({ page }) => {
+    test(language + ' shortcut toggles a marker on the current line', async ({ page }) => {
         await edit(page, '1*2');
         await page.keyboard.press('ControlOrMeta+Alt+Digit' + digit);
-        await expect(page.locator('.source .cm-line')).toHaveText([language === 'py' ? '# [Python]' : '# [JavaScript]', '1*2']);
-        await expect(page.locator('.output .cm-line')).toHaveText(['', language.toUpperCase() + ' 2']);
+        const rows = page.locator('.source .cm-line');
+        await expect(rows).toHaveText([language === 'py' ? '# [Python] 1*2' : '# [JavaScript] 1*2']);
+        await page.keyboard.press('ControlOrMeta+Alt+Digit' + digit);
+        await expect(rows).toHaveText(['1*2']);
     });
 
     test(language + ' comment toggle suppresses output and restores it', async ({ page }) => {

@@ -31,8 +31,8 @@ The process timeout applies to all sections of a language together.
 | Toggle JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
 | Toggle comment | Cmd+/ | Ctrl+/ |
 
-On a header or its first code line, the same shortcut removes the header.
-The other shortcut switches languages. Elsewhere it inserts a header above the cursor.
+Shortcuts toggle the header on the current line. Existing text becomes the section title.
+Press the same shortcut to restore the text or the other one to switch languages.
 
 Type to see suggestions or press Ctrl+Space. Tab accepts the selected suggestion
 and otherwise indents. Escape dismisses suggestions. Enter indents by four

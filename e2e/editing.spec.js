@@ -20,7 +20,7 @@ test('section commands keep the visible line in place', async ({ page }) => {
     expect(top).toBeGreaterThan(0);
     for (const digit of [2, 1, 1, 2]) {
         await page.keyboard.press('ControlOrMeta+Alt+Digit' + digit);
-        await expect(page.locator('.output .cm-line').filter({ hasText: '42' })).toBeVisible();
+        await expect(line).toHaveText(digit === 2 ? '# [JavaScript] 6*7' : /^(# \[Python\] )?6\*7$/);
         await expect(line).toBeInViewport();
         expect(await pane.evaluate(el => el.scrollTop)).toBeCloseTo(top, 0);
     }
@@ -51,14 +51,15 @@ for (const [key, header, other] of [[1, 'Python', 'js'], [2, 'JavaScript', 'py']
         const toggle = () => page.keyboard.press('ControlOrMeta+Alt+Digit' + key);
         const rows = page.locator('.source .cm-line');
         await edit(page, '#%% ' + other + '\n1+2');
+        await page.keyboard.press('ArrowUp');
         await toggle();
         await expect(rows).toHaveText(['# [' + header + ']', '1+2']);
         await toggle();
-        await expect(rows).toHaveText(['1+2']);
+        await expect(rows).toHaveText(['', '1+2']);
         await toggle();
         await expect(rows).toHaveText(['# [' + header + ']', '1+2']);
         await page.keyboard.press('ControlOrMeta+z');
-        await expect(rows).toHaveText(['1+2']);
+        await expect(rows).toHaveText(['', '1+2']);
     });
 }
 
@@ -68,7 +69,7 @@ test('toggle on the marker itself preserves the line below', async ({ page }) =>
     await page.keyboard.press('ControlOrMeta+Alt+Digit2');
     await expect(page.locator('.source .cm-line')).toHaveText(['# [JavaScript]', '1*2']);
     await page.keyboard.press('ControlOrMeta+Alt+Digit2');
-    await expect(page.locator('.source .cm-line')).toHaveText(['1*2']);
+    await expect(page.locator('.source .cm-line')).toHaveText(['', '1*2']);
 });
 
 test('Enter indents before an existing Python statement', async ({ page }) => {

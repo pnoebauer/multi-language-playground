@@ -1,4 +1,4 @@
-export const markerPattern = /^[ \t]*#[ \t]*(?:%%[ \t]*(python|py|javascript|js)|\[(python|javascript)\])[ \t]*$/gim;
+export const markerPattern = /^[ \t]*#[ \t]*(?:%%[ \t]*(python|py|javascript|js)|\[(python|javascript)\](?:[ \t]+.*)?)[ \t]*$/gim;
 
 export function languageOf(marker) {
     return (marker[1] ?? marker[2]).toLowerCase().startsWith('py') ? 'python' : 'javascript';
