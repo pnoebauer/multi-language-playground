@@ -7,7 +7,8 @@ run with your user account's permissions.
 ## Development
 
 Install dependencies with `npm ci` using Node 22.13+ in the Node 22 series.
-Make sure `python3` is on PATH. Run `npm start` to start both services. To run them separately use
+Set up Python completion once with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+Run `npm start` to start both services. To run them separately use
 
 1. `npm run runner` starts the local API and watches its Node modules.
 2. `npm run dev` starts Vite. Open the local address it prints.

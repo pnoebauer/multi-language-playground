@@ -1,3 +1,4 @@
+import { analyze } from './intelligence/index.js';
 import { splitMixedSource } from './src/sections.js';
 import process from 'node:process';
 import http from 'node:http';
@@ -53,7 +54,7 @@ function sendJson(res, status, data) {
 }
 
 export const server = http.createServer((req, res) => {
-    if (req.method === 'POST' && req.url === '/run') {
+    if (req.method === 'POST' && ['/run', '/run/assist'].includes(req.url)) {
         let body = '';
         req.setEncoding('utf8');
 
@@ -77,6 +78,14 @@ export const server = http.createServer((req, res) => {
                 return sendJson(res, 400, { error: 'Expected a source string.' });
             }
             const source = payload.source;
+            if (req.url === '/run/assist') {
+                try {
+                    return sendJson(res, 200, await analyze(source, payload.signature === true));
+                } catch (error) {
+                    console.error(error.message);
+                    return sendJson(res, 503, []);
+                }
+            }
             const split = splitMixedSource(source);
 
             const [py, js] = await Promise.all([

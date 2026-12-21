@@ -1,5 +1,5 @@
-import { suggest } from './completions.js';
-import { acceptCompletion, autocompletion, completeFromList, ifNotIn } from '@codemirror/autocomplete';
+import { suggest, signatureHelp } from './completions.js';
+import { acceptCompletion, autocompletion } from '@codemirror/autocomplete';
 import { isolateHistory } from '@codemirror/commands';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
@@ -63,7 +63,7 @@ function toggleSection(language) {
         view.dispatch({
             annotations: isolateHistory.of('full'),
             changes: { from, to: from + prefix.length, insert },
-            selection: { anchor: Math.max(from + insert.length, selection.main.head + insert.length - prefix.length) },
+            selection: { anchor: from + insert.length + Math.max(0, selection.main.head - from - prefix.length) },
         });
         return true;
     };
@@ -74,16 +74,13 @@ export const sectionKeys = keymap.of([
     { key: 'Mod-Alt-2', run: toggleSection('JavaScript') },
 ]);
 
-const globals = ['console', 'Math', 'JSON', 'Array', 'Object', 'String', 'Number', 'Promise', 'Date'];
 
 export const editorExtensions = [
     playgroundLanguage,
     python().support,
     javascript().support,
-    javascriptLanguage.data.of({
-        autocomplete: ifNotIn(['String', 'LineComment', 'BlockComment'], completeFromList(globals)),
-    }),
+    signatureHelp,
     autocompletion({ interactionDelay: 0, filterStrict: true, override: [suggest] }),
     Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
-    sectionKeys,
+    Prec.highest(sectionKeys),
 ];

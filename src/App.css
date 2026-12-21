@@ -83,3 +83,48 @@ main .cm-scroller {
   color: var(--error);
   background: color-mix(in srgb, var(--error) 8%, transparent);
 }
+
+.source .cm-tooltip {
+  background: var(--workspace);
+  color: var(--text);
+  border: thin solid var(--border);
+  border-radius: .35em;
+  box-shadow: 0 .4em 1.2em #0004;
+  overflow: hidden;
+}
+
+.source .cm-tooltip-autocomplete ul li {
+  padding: .2em .5em;
+}
+
+.source .cm-tooltip-autocomplete ul li[aria-selected] {
+  background: color-mix(in srgb, var(--focus) 25%, var(--workspace));
+  color: var(--text);
+}
+
+.source .cm-completionMatchedText {
+  color: var(--focus);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.source .cm-completionDetail {
+  display: inline-block;
+  max-inline-size: 32ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.source .signature-help {
+  padding: .4em .7em;
+  max-inline-size: min(58ch, 85vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.source .signature-help strong {
+  color: var(--number);
+}

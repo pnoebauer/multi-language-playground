@@ -20,6 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run check
       - uses: actions/upload-artifact@v4

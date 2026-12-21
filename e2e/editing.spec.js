@@ -40,7 +40,7 @@ for (const [language, prefix, expected] of [
     test(language + ' suggests completions and accepts Tab', async ({ page }) => {
         await edit(page, '# [' + language + ']\n');
         await page.keyboard.type(prefix);
-        await expect(page.getByRole('option', {name: expected, exact: true})).toBeVisible();
+        await expect(page.getByRole('listbox').getByRole('option').first().locator('.cm-completionLabel')).toHaveText(expected);
         await page.keyboard.press('Tab');
         await expect(page.locator('.source .cm-line').last()).toHaveText(expected);
     });
@@ -85,7 +85,7 @@ test('Enter indents before an existing Python statement', async ({ page }) => {
 test('Tab accepts a local function suggestion', async ({ page }) => {
     await edit(page, '# [Python]\ndef someFct(x):\n    return x*2\n');
     await page.keyboard.type('someF');
-    await expect(page.getByRole('option', { name: 'someFct' })).toBeVisible();
+    await expect(page.getByRole('listbox').getByRole('option', { name: 'someFct' })).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(page.locator('.source .cm-line').last()).toHaveText('someFct');
 });
