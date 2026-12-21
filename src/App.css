@@ -140,3 +140,11 @@ main .cm-scroller {
 .source .signature-help strong {
   color: var(--number);
 }
+
+.source .cm-line.guided {
+  --guide-color: color-mix(in srgb, var(--muted) 52%, var(--workspace));
+  --indent-guide: linear-gradient(var(--guide-color), var(--guide-color));
+  background-origin: content-box;
+  background-repeat: no-repeat;
+  background-size: 0.1em 100%;
+}

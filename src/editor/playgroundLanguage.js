@@ -1,3 +1,4 @@
+import { indentGuides } from './indentGuides.js';
 import { suggest, signatureHelp } from './completions.js';
 import { acceptCompletion, autocompletion } from '@codemirror/autocomplete';
 import { isolateHistory } from '@codemirror/commands';
@@ -77,6 +78,7 @@ export const sectionKeys = keymap.of([
 
 export const editorExtensions = [
     playgroundLanguage,
+    indentGuides,
     python().support,
     javascript().support,
     signatureHelp,

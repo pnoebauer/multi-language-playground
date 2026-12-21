@@ -109,3 +109,16 @@ test('JavaScript still closes braces and indents the function body', async ({ pa
     await expect(page.locator('.source .cm-line').nth(2)).toHaveText(/^ {4}return x \* 2;$/);
     await expect(page.locator('.source .cm-line').last()).toHaveText('}');
 });
+
+for (const [language, indent] of [['Python', '    '], ['JavaScript', '  ']]) {
+    test(language + ' guides follow nesting and stop at the outer return', async ({ page }) => {
+        const code = language === 'Python'
+            ? ['def outer():', 'def inner():', 'return 42', 'return inner', 'outer()()']
+            : ['function outer() {', 'function inner() {', 'return 42;', '} return inner;', '} outer()();'];
+        const rows = code.map((line, i) => indent.repeat([0, 1, 2, 1, 0][i]) + line);
+        await edit(page, ['# [' + language + ']', ...rows].join('\n'));
+        const counts = await page.locator('.source .cm-line').evaluateAll(lines =>
+            lines.map(line => (getComputedStyle(line).backgroundImage.match(/linear-gradient/g) ?? []).length));
+        expect(counts).toEqual([0, 0, 1, 2, 1, 0]);
+    });
+}
