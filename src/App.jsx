@@ -64,8 +64,8 @@ function App({ tab, session, native }) {
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
     const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
     const sourceExtensions = useMemo(() => [
-        ...base, linkedLine, disclosures(groups, expanded),
-    ], [base, groups, expanded]);
+        ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
+    ], [base, groups, expanded, synced]);
     const resultExtensions = useMemo(() => [
         ...outputExtensions, disclosures(groups, expanded, line => setExpanded(previous => {
             const next = new Set(previous);

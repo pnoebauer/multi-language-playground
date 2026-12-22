@@ -119,6 +119,7 @@ for (let i = 0; i < 3; i++) console.log(i * 2);
         await bottom();
         await page.getByRole('button', { name: 'Expand all' }).click();
         await expect(page.locator('.output-details:not([aria-hidden]) > div')).toHaveText(['1', '2', '2', '4']);
+        await expect(page.locator('.source .output-details')).toHaveCount(synced ? 2 : 0);
         await bottom();
         await page.getByRole('button', { name: /3 outputs/ }).first().click();
         await expect(page.locator('.output .output-details > div')).toHaveText(['2', '4']);
@@ -276,7 +277,7 @@ show(1)
         await expect(refs.last()).toHaveAttribute('data-reference', 'Called from line 6');
         const values = page.locator('.output [data-source]');
         await expect(values).toHaveText(['0','1','0','1','2','0','42']);
-        const boxes = await values.evaluateAll(nodes => nodes.map(node => {
+        const boxes = await page.evaluate(() => Array.from(document.querySelectorAll('.output [data-source]'), node => {
             const range = document.createRange();
             range.selectNodeContents(node);
             return range.getBoundingClientRect().toJSON();
@@ -287,5 +288,10 @@ show(1)
         const source = page.locator('.source .cm-line').last();
         const result = page.locator('.output .cm-line').last();
         await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
+        if (!sync) {
+            await expect(page.locator('.source .output-details')).toHaveCount(0);
+            expect((await result.boundingBox()).y).toBeGreaterThan((await source.boundingBox()).y);
+            await page.getByRole('checkbox').check();
+        }
     });
 }
