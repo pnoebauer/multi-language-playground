@@ -98,3 +98,65 @@ test('keyboard navigation follows results and clears when a result disappears', 
     await expect(page.locator('.output .cm-line').last()).toHaveText('PY 42');
     await expect(page.locator('.linked-line')).toHaveCount(0);
 });
+
+for (const synced of [true, false]) {
+    test('loop outputs stay aligned through expansion with sync ' + synced, async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await page.setViewportSize({ width: 1100, height: 440 });
+        if (!synced) await page.getByRole('button', { name: /Sync scroll/ }).click();
+        await edit(page, '\n'.repeat(60) + `for i in range(3):
+    print(i)
+# [JavaScript]
+for (let i = 0; i < 3; i++) console.log(i * 2);
+6 * 7`);
+        const right = page.locator('.output .cm-line').last();
+        const left = page.locator('.source .cm-line').last();
+        await expect(right).toHaveText('JS 42');
+        const bottom = async () => {
+            await page.locator('.cm-scroller').evaluateAll(nodes => nodes.forEach(el => el.scrollTop = el.scrollHeight));
+            await expect.poll(async () => (await left.boundingBox()).y - (await right.boundingBox()).y).toBeCloseTo(0, 1);
+        };
+        await bottom();
+        await page.getByRole('button', { name: 'Expand all' }).click();
+        await expect(page.locator('.output-details:not([aria-hidden]) > div')).toHaveText(['1', '2', '2', '4']);
+        await bottom();
+        await page.getByRole('button', { name: /3 outputs/ }).first().click();
+        await expect(page.locator('.output .output-details > div')).toHaveText(['2', '4']);
+        await bottom();
+        await page.getByRole('button', { name: /3 outputs/ }).last().click();
+        await expect(page.locator('.output-details')).toHaveCount(0);
+        await bottom();
+    });
+}
+
+test('wrapper output identifies each print in execution order', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, wrappers);
+    await page.getByRole('combobox').selectOption('call');
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    for (const [index, lines] of [[0, [4, 11, 6]], [1, [17, 22, 19]]]) {
+        const header = page.locator('.output-summary').nth(index);
+        await expect(header).toHaveAttribute('data-origin', 'printed on line ' + lines[0]);
+        const details = page.locator('.output .output-details').nth(index).locator('div');
+        await expect(details).toHaveText(['hello', '******---']);
+        await expect(details.first()).toHaveAttribute('data-origin', 'printed on line ' + lines[1]);
+        await expect(details.last()).toHaveAttribute('data-origin', 'printed on line ' + lines[2]);
+    }
+});
+
+test('a multiline print preserves empty lines and stays open on rerun', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, 'print("first\\n\\nlast")');
+    await page.getByRole('button', { name: /3 lines/ }).click();
+    const rows = page.locator('.output .output-details > div');
+    await expect(rows).toHaveText(['', 'last']);
+    await edit(page, 'print("first\\n\\nchanged")');
+    await expect(rows).toHaveText(['', 'changed']);
+});
+
+test('a later exception is visible even before expansion', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, 'print(1); 1/0');
+    await page.getByRole('button', { name: /2 outputs · error/ }).click();
+    await expect(page.locator('.output-details .cm-run-error')).toContainText('ZeroDivisionError');
+});

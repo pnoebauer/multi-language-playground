@@ -1,0 +1,28 @@
+# [Python]
+def trace(fn):
+    def wrapped():
+        print("before")
+        fn()
+        print("after")
+    return wrapped
+
+@trace
+def greet():
+    for name in ["Ada", "Lin"]:
+        print("Hello", name)
+greet()
+6 * 7
+
+# [JavaScript]
+function trace(fn) {
+    return () => {
+        console.log("before");
+        fn();
+        console.log("after");
+    };
+}
+const greet = trace(() => {
+    for (const name of ["Ada", "Lin"]) console.log("Hello", name);
+});
+greet();
+6 * 7

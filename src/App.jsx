@@ -1,3 +1,4 @@
+import { disclosures } from './output/disclosures.js';
 import { linkedLine, linkSelection } from './editor/linkedLine.js';
 import { EditorView } from '@codemirror/view';
 import { SplitPane } from './editor/SplitPane.jsx';
@@ -17,7 +18,7 @@ const outputExtensions = [
 ];
 
 function App({ tab, session, native }) {
-    const sourceExtensions = useMemo(() => [...editorExtensions(tab.language), linkedLine], [tab.language]);
+
     const editor = useRef(null);
     const results = useRef(null);
 
@@ -49,7 +50,21 @@ function App({ tab, session, native }) {
 
     const [source, setSource] = useState(tab.text);
     const [position, setPosition] = useState(tab.position ?? 'line');
-    const output = useOutput(source, position, tab.language);
+    const [expanded, setExpanded] = useState(new Set());
+    const { text, groups } = useOutput(source, position, tab.language, expanded);
+    const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
+    const allOpen = expandable.every(line => expanded.has(line));
+    const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
+    const sourceExtensions = useMemo(() => [
+        ...base, linkedLine, disclosures(groups, expanded),
+    ], [base, groups, expanded]);
+    const resultExtensions = useMemo(() => [
+        ...outputExtensions, disclosures(groups, expanded, line => setExpanded(previous => {
+            const next = new Set(previous);
+            if (!next.delete(line)) next.add(line);
+            return next;
+        })),
+    ], [groups, expanded]);
 
     function update(text, mode) {
         setSource(text);
@@ -70,6 +85,10 @@ function App({ tab, session, native }) {
                         <option value="call">Call site</option>
                     </select>
                 </label>
+                {expandable.length > 0 && <button className="sync"
+                    onClick={() => setExpanded(new Set(allOpen ? [] : expandable))}>
+                    {allOpen ? 'Collapse all' : 'Expand all'}
+                </button>}
                 <button className="sync" aria-pressed={synced} onClick={() => {
                     if (!synced) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
                     setSynced(!synced);
@@ -103,8 +122,8 @@ function App({ tab, session, native }) {
                     onUpdate={onUpdate}
                     className="output"
                     aria-label="Output"
-                    extensions={outputExtensions}
-                    value={output}
+                    extensions={resultExtensions}
+                    value={text}
                     height="100%"
                     theme="dark"
                     editable={false}

@@ -4,6 +4,7 @@ import { pythonLanguage } from '@codemirror/lang-python';
 import { Decoration, EditorView } from '@codemirror/view';
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
+export const errorPattern = /^(?:\w*Error|\w*Exception|Stopped):/;
 const languages = { PY: pythonLanguage, JS: javascriptLanguage };
 const label = Decoration.mark({ class: 'result-label' });
 const error = Decoration.line({ class: 'cm-run-error' });
@@ -23,7 +24,7 @@ export const resultHighlights = EditorView.decorations.compute(['doc'], ({ doc }
         const value = doc.sliceString(start, line.to);
         if (language) marks.push(label.range(line.from, start));
 
-        if (/^(?:\w*Error|\w*Exception|Stopped):/.test(value)) {
+        if (errorPattern.test(value)) {
             marks.push(error.range(line.from));
         } else if (language) {
             highlightTree(language.parser.parse(value), literals, (from, to, style) => {

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-export function formatOutput(source, data, position = 'line') {
+export function formatOutput(source, data, position = 'line', expanded = new Set()) {
+    const groups = new Map();
     const lines = source.split('\n').map(() => []);
     for (const [language, result] of [['PY', data.python], ['JS', data.javascript]]) {
         if (!result) continue;
@@ -10,14 +11,26 @@ export function formatOutput(source, data, position = 'line') {
         for (const entry of entries) {
             const row = lines[(entry[position] ?? entry.line) - 1];
             if (!row) continue;
-            const prefix = row.length ? '' : language + '  ';
-            row.push(prefix + entry.text.replace(/\r\n?|\n/g, ' ↵ '));
+            row.push({ ...entry, language });
         }
     }
-    return lines.map(row => row.join(' · ')).join('\n');
+    const text = lines.map((row, index) => {
+        if (!row.length) return '';
+        const first = row[0];
+        const parts = row.flatMap(event => event.text.split(/\r\n?|\n/).map((value, i) => ({
+            value, continuation: i > 0, origin: position === 'line' ? event.call : event.line,
+        })));
+        if (parts.length > 1 || parts[0].origin && parts[0].origin !== index + 1) {
+            groups.set(index + 1, { parts, count: row.length, position });
+        }
+        const value = expanded.has(index + 1) ? parts[0].value
+            : parts.map(part => part.value).join(' · ');
+        return first.language + '  ' + value;
+    }).join('\n');
+    return { text, groups };
 }
 
-export function useOutput(source, position, language) {
+export function useOutput(source, position, language, expanded) {
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         if (!import.meta.hot) return;
@@ -48,7 +61,9 @@ export function useOutput(source, position, language) {
         run();
         return () => controller.abort();
     }, [source, revision, language]);
-    // Keep the scroll range while a new document is running.
-    if (result?.source !== source) return source.replace(/[^\n]+/g, '');
-    return result.error ?? formatOutput(source, result.data, position);
+    return useMemo(() => {
+        if (result?.source !== source) return { text: source.replace(/[^\n]+/g, ''), groups: new Map() };
+        if (result.error) return formatOutput(source, { [language]: { error: result.error } }, position);
+        return formatOutput(source, result.data, position, expanded);
+    }, [source, result, language, position, expanded]);
 }

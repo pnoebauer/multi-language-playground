@@ -201,3 +201,26 @@ main .output .cm-line.linked-line.cm-run-error {
   color: var(--focus);
   border-color: currentColor;
 }
+
+.output-summary {
+  color: var(--focus);
+  background: transparent;
+  font: inherit;
+  padding: 0;
+  border: none;
+  margin-inline-end: 1ch;
+}
+button.output-summary { cursor: pointer; }
+button.output-summary:hover { text-decoration: underline; }
+.output-summary::before { content: attr(data-label); }
+.output [data-origin]::after {
+  content: attr(data-origin);
+  color: var(--muted);
+  margin-inline-start: 1ch;
+}
+.output-details > div {
+  white-space: pre;
+  padding-inline-start: 4ch;
+  block-size: 1lh;
+}
+.output-details > div[data-origin=""]::after { content: none; }
