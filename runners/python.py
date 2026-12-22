@@ -6,6 +6,7 @@ import sys
 import traceback
 
 events = []
+RECORDER = "<playground.record>"
 
 
 def add(line, text, *, error=False):
@@ -53,8 +54,7 @@ class ShowExpressions(ast.NodeTransformer):
 
         expression = self.visit(node.value)
         call = ast.Call(
-            # func=ast.Name(id="__record", ctx=ast.Load()), --->>> BUG
-            func=ast.Name(id="_record", ctx=ast.Load()),
+            func=ast.Name(id=RECORDER, ctx=ast.Load()),
             args=[
                 ast.Constant(node.lineno),
                 expression,
@@ -66,8 +66,7 @@ class ShowExpressions(ast.NodeTransformer):
 
 
 sections = json.load(sys.stdin)
-# scope = {"__record": record, "print": tracked_print, "__name__": "__main__"} , --->>> BUG
-scope = {"_record": record, "print": tracked_print, "__name__": "__main__"}
+scope = {RECORDER: record, "print": tracked_print, "__name__": "__main__"}
 
 for section in sections:
     start = section["start"]

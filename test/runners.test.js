@@ -53,3 +53,12 @@ test('Python records expressions in class methods without name mangling', () => 
     const code = 'class Demo:\n    def run(self):\n        6 * 7\nDemo().run()';
     assert.deepEqual(execute('python', [{ start: 1, code }]), { 3: ['42'] });
 });
+
+for (const [language, code] of [
+    ['python', '_record = 6\n__record = 7\n_record * __record'],
+    ['javascript', 'const __record = 6;\nconst _record = 7;\n__record * _record'],
+]) {
+    test(language + ' leaves recorder-like variable names available', () => {
+        assert.deepEqual(execute(language, [{ start: 1, code }]), { 3: ['42'] });
+    });
+}

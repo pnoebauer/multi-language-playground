@@ -1,4 +1,5 @@
 import process from 'node:process';
+import { randomUUID } from 'node:crypto';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import { format, inspect, getCallSites } from 'node:util';
@@ -6,6 +7,7 @@ import * as acorn from 'acorn';
 
 const sections = JSON.parse(fs.readFileSync(0, 'utf8'));
 const events = [];
+const recorder = '_record_' + randomUUID().replaceAll('-', '');
 
 function add(line, text, call = line) {
   events.push({ line, call, text });
@@ -38,13 +40,13 @@ function showExpressions(code, offset) {
 
     const line = node.loc.start.line + offset;
     const expr = code.slice(node.start, node.end).replace(/;\s*$/, '');
-    out = `${out.slice(0, node.start)}__record(${line}, (${expr}), ${node.expression.type === 'CallExpression'});${out.slice(node.end)}`;
+    out = `${out.slice(0, node.start)}${recorder}(${line}, (${expr}), ${node.expression.type === 'CallExpression'});${out.slice(node.end)}`;
   }
   return out;
 }
 
 const context = vm.createContext({
-  __record(line, value, call) {
+  [recorder](line, value, call) {
     if (!call || value !== undefined) add(line, inspect(value));
   },
   console: capturedConsole,
