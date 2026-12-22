@@ -55,7 +55,7 @@ for (const [name, selected] of [['python', python], ['javascript', javascript]])
     test(name + ' sections render identically alone and interleaved', async ({ page, appURL }) => {
         await page.goto(appURL);
         const solo = sections.map(section =>
-            selected.includes(section) ? section : section.replace(/[^\n]/g, '')
+            selected.includes(section) ? section : section.replace(/[^\n]+/g, ' ')
         ).join('\n\n');
 
         await render(page, solo, 3);

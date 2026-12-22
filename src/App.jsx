@@ -3,11 +3,11 @@ import { EditorView } from '@codemirror/view';
 import { SplitPane } from './editor/SplitPane.jsx';
 import { useOutput } from './output/useOutput.js';
 import { resultHighlights, preserveOutputLines } from './output/resultHighlights.js';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './editor/playgroundLanguage.js';
 
-import starter from '../examples/batch.txt?raw';
+import { Tabs } from './Tabs.jsx';
 import './App.css';
 
 
@@ -16,13 +16,15 @@ const outputExtensions = [
     EditorView.contentAttributes.of({ tabindex: '0' }),
 ];
 
-const sourceExtensions = [...editorExtensions, linkedLine];
-
-function App() {
+function App({ tab, session, native }) {
+    const sourceExtensions = useMemo(() => [...editorExtensions(tab.language), linkedLine], [tab.language]);
     const editor = useRef(null);
     const results = useRef(null);
 
     function onUpdate({ view, selectionSet, focusChanged, docChanged }) {
+        if (native && selectionSet && view === editor.current?.view) {
+            native.postMessage({ action: 'cursor', id: tab.id, cursor: view.state.selection.main.head });
+        }
         if (docChanged && view === results.current?.view) {
             syncScroll({ target: editor.current?.view?.scrollDOM });
         }
@@ -38,6 +40,7 @@ function App() {
         const right = results.current?.view?.scrollDOM;
         const other = target === left ? right : target === right ? left : null;
         if (!other) return;
+        if (target === left) native?.postMessage({ action: 'scroll', id: tab.id, top: left.scrollTop });
 
         // A scroll we just copied can arrive after the user moves the other pane.
         const copied = mirrored.current.get(target);
@@ -47,25 +50,34 @@ function App() {
         mirrored.current.set(other, other.scrollTop);
     }
 
-    const [source, setSource] = useState(starter);
-    const [position, setPosition] = useState('line');
-    const output = useOutput(source, position);
+    const [source, setSource] = useState(tab.text);
+    const [position, setPosition] = useState(tab.position ?? 'line');
+    const output = useOutput(source, position, tab.language);
+
+    function update(text, mode) {
+        setSource(text);
+        setPosition(mode);
+        native?.postMessage({ action: 'edit', id: tab.id, text, position: mode });
+    }
 
     return (
         <>
+            {native && <Tabs session={session} native={native} dirty={source !== tab.saved} />}
             <header>
                 <h1>Multi-language Playground</h1>
                 <span className="hint">Runs automatically as you type.</span>
                 <label className="output-title">
                     Output by
-                    <select value={position} onChange={event => setPosition(event.target.value)}>
+                    <select value={position} onChange={event => update(source, event.target.value)}>
                         <option value="line">Source line</option>
                         <option value="call">Call site</option>
                     </select>
                 </label>
             </header>
 
-            <SplitPane onScrollCapture={syncScroll} left={
+            <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}
+                onResize={width => native?.postMessage({ action: 'resize', id: tab.id, width })}
+                left={
                 <CodeMirror
                     basicSetup={{ foldGutter: false, codeFolding: false, tabSize: 4, autocompletion: false }}
                     value={source}
@@ -75,7 +87,12 @@ function App() {
                     theme="dark"
                     extensions={sourceExtensions}
                     onUpdate={onUpdate}
-                    onChange={setSource}
+                    onChange={text => update(text, position)}
+                    autoFocus={Boolean(native)}
+                    onCreateEditor={view => {
+                        if (tab.cursor) view.dispatch({ selection: { anchor: Math.min(tab.cursor, view.state.doc.length) }, scrollIntoView: !tab.scrollTop });
+                        if (tab.scrollTop) view.scrollDOM.scrollTop = tab.scrollTop;
+                    }}
                 />
             } right={
                 <CodeMirror

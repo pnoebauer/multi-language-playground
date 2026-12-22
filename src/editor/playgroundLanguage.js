@@ -16,9 +16,15 @@ const documentType = NodeType.define({
 });
 
 class PlaygroundParser extends Parser {
+    constructor(initial) {
+        super();
+        this.initial = initial;
+    }
+
     createParse(input) {
         const text = input.read(0, input.length);
         const markers = [...text.matchAll(markerPattern)];
+        if (this.initial && markers[0]?.index !== 0) markers.unshift({ index: 0, initial: this.initial });
         const children = [];
         const positions = [];
         let index = 0;
@@ -34,9 +40,9 @@ class PlaygroundParser extends Parser {
                     return new Tree(documentType, children, positions, end);
                 }
                 const to = Math.min(markers[++index]?.index ?? end, end);
-                const language = languageOf(marker) === 'python' ? pythonLanguage : javascriptLanguage;
+                const language = (marker.initial ?? languageOf(marker)) === 'python' ? pythonLanguage : javascriptLanguage;
                 const section = text.slice(marker.index, to);
-                const code = language === pythonLanguage ? section : section.replace(/#./, '//');
+                const code = marker.initial || language === pythonLanguage ? section : section.replace(/#./, '//');
                 positions.push(marker.index);
                 children.push(language.parser.parse(code));
                 return null;
@@ -76,8 +82,8 @@ export const sectionKeys = keymap.of([
 ]);
 
 
-export const editorExtensions = [
-    playgroundLanguage,
+export const editorExtensions = initial => [
+    initial ? new Language(data, new PlaygroundParser(initial)) : playgroundLanguage,
     indentGuides,
     python().support,
     javascript().support,

@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p dist-mac
+stage=$(mktemp -d dist-mac/build.XXXXXX)
+name="Multi-language Playground.app"
+app="$stage/$name"
+resources="$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$resources/src" "$resources/desktop"
+npm run build -- --base ./
+uv python install 3.13 --install-dir dist-mac/runtime --no-bin
+ditto dist-mac/runtime/cpython-3.13-macos-aarch64-none/ "$resources/.venv"
+uv pip install --target "$resources/.venv/lib/python3.13/site-packages" --python "$resources/.venv/bin/python3" -r requirements.txt
+cp "$(command -v node)" "$resources/node"
+cp desktop/server.js "$resources/desktop/"
+cp server.js package*.json "$resources/"
+cp src/sections.js "$resources/src/"
+cp -R runners intelligence dist "$resources/"
+npm ci --prefix "$resources" --omit=dev --ignore-scripts --no-audit --no-fund
+cp desktop/Info.plist "$app/Contents/"
+swiftc desktop/*.swift -o "$app/Contents/MacOS/Playground"
+codesign --force --sign - "$app"
+codesign --verify "$app"
+if [[ -d "dist-mac/$name" ]]; then trash "dist-mac/$name"; fi
+mv "$app" dist-mac/
+rmdir "$stage"

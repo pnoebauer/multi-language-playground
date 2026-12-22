@@ -12,7 +12,11 @@
     "test:e2e": "playwright test e2e",
     "check": "npm run lint && npm test && npm run test:e2e",
     "runner": "node --watch server.js",
-    "start": "concurrently -k -n runner,dev \"npm run runner\" \"npm run dev\""
+    "start": "concurrently -k -n runner,dev \"npm run runner\" \"npm run dev\"",
+    "app": "bash desktop/build.sh",
+    "app:examples": "open -n \"dist-mac/Multi-language Playground.app\" --args --examples",
+    "dev:examples": "vite --open /?examples",
+    "test:app": "bash desktop/test.sh"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -28,7 +32,8 @@
     "acorn": "^8.19.0",
     "codemirror": "^6.0.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sirv": "^3.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,10 +1,23 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.jsx';
+import starter from '../examples/batch.txt?raw';
+import welcome from '../examples/welcome.txt?raw';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root'));
+const native = window.webkit?.messageHandlers?.workspace;
+function render(session) {
+    const tab = session.tabs[session.active];
+    root.render(<StrictMode>
+        <App key={tab.id} tab={tab} session={session} native={native} />
+    </StrictMode>);
+}
+
+if (native) {
+    window.showWorkspace = render;
+    native.postMessage({ action: 'ready', example: welcome + "\n" + starter });
+} else {
+    const examples = new URLSearchParams(location.search).has('examples');
+    render({ tabs: [{ id: 'browser', language: 'python', text: examples ? welcome + "\n" + starter : '' }], active: 0 });
+}

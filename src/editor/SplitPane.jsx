@@ -3,11 +3,13 @@ import { useState } from 'react';
 const minWidth = 15;
 const maxWidth = 100 - minWidth;
 
-export function SplitPane({ left, right, onScrollCapture }) {
-    const [width, setWidth] = useState(62);
+export function SplitPane({ left, right, onScrollCapture, initialWidth = 62, onResize }) {
+    const [width, setWidth] = useState(initialWidth);
 
     function resize(percent) {
-        setWidth(Math.max(minWidth, Math.min(maxWidth, Math.round(percent))));
+        const next = Math.max(minWidth, Math.min(maxWidth, Math.round(percent)));
+        setWidth(next);
+        onResize?.(next);
     }
 
     return (

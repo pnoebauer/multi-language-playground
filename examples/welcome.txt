@@ -1,0 +1,17 @@
+# [Python]
+# 👋 Welcome to Multi-language Playground!
+# Type an expression to see its result on the right.
+# Try removing the first # from an example below.
+
+# from collections import Counter, defaultdict
+# 'Hello, World! 🌎'
+# pow(5, 5)
+# list(map(lambda num: num * 2, [1, 2, 3, 4]))
+# Counter('banana')
+
+# [JavaScript]
+// Try the same expressions in JavaScript.
+// "Hello, World! 🌎"
+// Math.pow(5, 5)
+// [1, 2, 3, 4].map(num => num * 2)
+// Happy coding! 🎉

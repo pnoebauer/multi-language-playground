@@ -1,3 +1,4 @@
+import { javascriptLanguage } from '@codemirror/lang-javascript';
 import { syntaxTree } from '@codemirror/language';
 import { ifNotIn } from '@codemirror/autocomplete';
 import { StateEffect, StateField } from '@codemirror/state';
@@ -5,10 +6,13 @@ import { EditorView, showTooltip } from '@codemirror/view';
 
 async function assist(state, pos, signature, signal) {
     try {
-        const response = await fetch('/run/assist', {
+        const response = await fetch('./run/assist', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ source: state.sliceDoc(0, pos), signature }),
+            body: JSON.stringify({
+                source: state.sliceDoc(0, pos), signature,
+                language: javascriptLanguage.isActiveAt(state, 0) ? 'javascript' : 'python',
+            }),
             signal,
         });
         return response.ok ? await response.json() : [];

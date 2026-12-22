@@ -53,7 +53,7 @@ function sendJson(res, status, data) {
     res.end(JSON.stringify(data));
 }
 
-export const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
     if (req.method === 'POST' && ['/run', '/run/assist'].includes(req.url)) {
         let body = '';
         req.setEncoding('utf8');
@@ -80,17 +80,17 @@ export const server = http.createServer((req, res) => {
             const source = payload.source;
             if (req.url === '/run/assist') {
                 try {
-                    return sendJson(res, 200, await analyze(source, payload.signature === true));
+                    return sendJson(res, 200, await analyze(source, payload.signature === true, payload.language));
                 } catch (error) {
                     console.error(error.message);
                     return sendJson(res, 503, []);
                 }
             }
-            const split = splitMixedSource(source);
+            const split = splitMixedSource(source, payload.language);
 
             const [py, js] = await Promise.all([
                 runProcess('python3', [path.join(ROOT, 'runners/python.py')], split.python),
-                runProcess('node', [path.join(ROOT, 'runners/javascript.js')], split.javascript),
+                runProcess(process.execPath, [path.join(ROOT, 'runners/javascript.js')], split.javascript),
             ]);
 
             sendJson(res, 200, { python: py, javascript: js });
@@ -100,10 +100,17 @@ export const server = http.createServer((req, res) => {
 
     res.writeHead(404);
     res.end('Not found');
-});
+}
+
+export const server = http.createServer(handleRequest);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    server.listen(4173, '127.0.0.1', () => {
-        console.log('Playground runner listening at http://127.0.0.1:4173');
-    });
+    if (process.argv.includes('--desktop')) {
+        const { startDesktop } = await import('./desktop/server.js');
+        startDesktop(handleRequest);
+    } else {
+        server.listen(4173, '127.0.0.1', () => {
+            console.log('Playground runner listening at http://127.0.0.1:4173');
+        });
+    }
 }

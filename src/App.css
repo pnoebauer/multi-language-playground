@@ -157,3 +157,28 @@ main .cm-editor .cm-line.linked-line {
 main .output .cm-line.linked-line.cm-run-error {
   background-color: color-mix(in srgb, var(--error) 16%, var(--workspace));
 }
+
+#root:has(.tabs) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.tabs, .tabs > div {
+  display: flex;
+  background: var(--surface);
+}
+
+.tabs { overflow-x: auto; }
+.tabs > div { border-inline-end: thin solid var(--border); }
+.tabs .current { background: var(--workspace); box-shadow: inset 0 .15em var(--focus); }
+.tabs button {
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: .875rem;
+  padding: .7em .9em;
+  border: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabs button:hover, .tabs .current button { color: var(--text); }
+.tabs button:hover { background: var(--border); }

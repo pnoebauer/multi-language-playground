@@ -50,3 +50,27 @@ spaces inside a Python block.
 - `test/` and `e2e/` cover the execution pipeline and browser respectively.
 
 See [Testing](TESTING.md) for setup and snapshot review.
+
+## macOS app
+
+On Apple silicon with Xcode Command Line Tools, Node 22.13+ and uv installed,
+run `npm ci` and `npm run app`. Copy `dist-mac/Multi-language Playground.app`
+to the Desktop and double-click it. The app includes its own Node, Python 3.13
+and Jedi. It uses macOS WebKit and starts a private loopback server on a
+dynamic port. Quit with Cmd+Q to stop it.
+
+The app is signed locally for development. Only open trusted code. It runs
+automatically with your account permissions when a tab becomes active.
+New sessions start with an empty Python tab. Cmd+N creates a Python tab and
+Cmd+Shift+N creates a JavaScript tab. Use Cmd+O to open UTF-8 files, Cmd+S
+to save, Cmd+Shift+S for Save As, Cmd+W to close a tab, and Cmd+Q to quit.
+Mixed files use section headers. Save them with a .playground extension.
+
+The app stores a recovery copy of tabs, unsaved text, cursor, scroll position,
+divider and output mode under ~/Library/Application Support/Multi-language Playground/.
+Restoring the session uses the recovered text. Saving checks for changes on disk.
+
+Use File → Open Examples or run `npm run app:examples` after building for
+a separate example session. For Vite, append `?examples` to the local URL.
+Run `npm run test:app` after building to exercise three native launches
+with isolated temporary files. The test substitutes paths for file pickers.

@@ -1,0 +1,71 @@
+import Cocoa
+import WebKit
+
+extension Playground {
+    @MainActor func runTests() {
+        guard let testFolder else { return }
+        Task { @MainActor in
+            do {
+                try FileManager.default.createDirectory(at: testFolder, withIntermediateDirectories: true)
+                if examples {
+                    try await check("document.querySelector('.output')?.innerText.includes('32') && document.querySelector('.source').innerText.includes('Welcome')")
+                    print("PASS examples")
+                } else if workspace.tabs.count == 1 {
+                    try await check("document.querySelector('.source .cm-content')?.innerText.trim() === ''")
+                    typeCode("6*7")
+                    try await check("document.querySelector('.output')?.innerText.includes('42')")
+                    try shortcut("s")
+                    try shortcut("s", shift: true)
+                    for file in ["demo.py", "copy.py"] {
+                        let saved = try String(contentsOf: testFolder.appendingPathComponent(file), encoding: .utf8)
+                        guard saved == "6*7" else { throw CocoaError(.fileReadCorruptFile) }
+                    }
+                    try shortcut("w")
+                    try shortcut("o")
+                    try await check("document.querySelector('.source .cm-content')?.innerText.includes('6*7')")
+                    try shortcut("n")
+                    try await check("document.querySelectorAll('.tabs > div').length === 3")
+                    try shortcut("n", shift: true)
+                    try await check("document.querySelector('.current')?.innerText.includes('.js')")
+                    typeCode("const double = x => x*2; double(21)")
+                    try await check("document.querySelector('.output')?.innerText.includes('42')")
+                    print("PASS blank launch, save, save as, close, open, new, Python and JS")
+                } else {
+                    try await check("document.querySelectorAll('.tabs > div').length === 4 && document.querySelector('.current')?.innerText.includes('●') && document.querySelector('.output')?.innerText.includes('42')")
+                    try await web.evaluateJavaScript("document.querySelectorAll('.tabs > div button:first-child')[1].click()")
+                    try await check("document.querySelector('.source .cm-content')?.innerText.includes('6*7')")
+                    print("PASS recovered draft, active tab, saved file and tab switching")
+                }
+                app.terminate(nil)
+            } catch {
+                print("FAIL", error)
+                exit(1)
+            }
+        }
+    }
+
+    @MainActor private func typeCode(_ code: String) {
+        web.callAsyncJavaScript("document.querySelector('.source .cm-content').focus(); document.execCommand('insertText', false, code)",
+                                              arguments: ["code": code], in: nil, in: .page)
+    }
+
+    @MainActor private func check(_ expression: String) async throws {
+        for _ in 0..<60 {
+            if try await web.evaluateJavaScript(expression) as? Bool == true { return }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        print("Timed out", expression, workspace.tabs.map { $0.name })
+        throw CocoaError(.validationMissingMandatoryProperty)
+    }
+
+    private func shortcut(_ key: String, shift: Bool = false) throws {
+        let event = NSEvent.keyEvent(with: .keyDown, location: .zero,
+            modifierFlags: shift ? [.command, .shift] : [.command], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil, characters: shift ? key.uppercased() : key,
+            charactersIgnoringModifiers: shift ? key.uppercased() : key, isARepeat: false, keyCode: ["s": 1, "n": 45, "w": 13, "o": 31][key]!)!
+        guard app.mainMenu!.performKeyEquivalent(with: event) else {
+            print("Failed shortcut", key, shift)
+            throw CocoaError(.userCancelled)
+        }
+    }
+}

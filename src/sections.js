@@ -11,9 +11,13 @@ export function sectionLanguage(text) {
     return marker && languageOf(marker);
 }
 
-export function splitMixedSource(source) {
+export function splitMixedSource(source, initial) {
     const sections = { python: [], javascript: [] };
     let current;
+    if (initial === 'python' || initial === 'javascript') {
+        current = { start: 1, lines: [] };
+        sections[initial].push(current);
+    }
     for (const [index, line] of source.split(/\r?\n/).entries()) {
         const language = sectionLanguage(line);
         if (language) {

@@ -17,7 +17,7 @@ export function formatOutput(source, data, position = 'line') {
     return lines.map(row => row.join(' · ')).join('\n');
 }
 
-export function useOutput(source, position) {
+export function useOutput(source, position, language) {
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         if (!import.meta.hot) return;
@@ -32,11 +32,11 @@ export function useOutput(source, position) {
         const { signal } = controller;
         async function run() {
             try {
-                const response = await fetch('/run', {
+                const response = await fetch('./run', {
                     signal,
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source }),
+                    body: JSON.stringify({ source, language }),
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Run failed.');
@@ -47,7 +47,7 @@ export function useOutput(source, position) {
         }
         run();
         return () => controller.abort();
-    }, [source, revision]);
+    }, [source, revision, language]);
     // Keep the scroll range while a new document is running.
     if (result?.source !== source) return source.replace(/[^\n]+/g, '');
     return result.error ?? formatOutput(source, result.data, position);

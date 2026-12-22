@@ -26,6 +26,7 @@ export default defineConfig({
     },
   },
   server: {
+    watch: { ignored: ['**/dist-mac/**'] },
     proxy: {
       '/run': 'http://localhost:4173',
     },

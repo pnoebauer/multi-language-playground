@@ -16,8 +16,7 @@ function python(source, signature) {
     });
 }
 
-export function analyze(text, signature) {
-    let language;
+export function analyze(text, signature, language) {
     const lines = text.split('\n').map(line => {
         const header = sectionLanguage(line);
         if (header) language = header;
