@@ -24,7 +24,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
         const parts = row.flatMap(event => event.text.split(/\r\n?|\n/).map((value, i) => ({
             value, source: event.line, continuation: i > 0, origin: position === 'line' ? event.call : event.line,
         })));
-        groups.set(index + 1, { parts, count: row.length, position });
+        groups.set(index + 1, { parts, count: row.length, position, language: first.language });
         const value = expanded.has(index + 1) ? parts[0].value
             : parts.map(part => part.value).join(' · ');
         return first.language + '  ' + value;

@@ -295,3 +295,23 @@ show(1)
         }
     });
 }
+
+for (const [language, loop] of [
+    ['Python', 'for i in range(1, 10):\n    print([i, "item", True])'],
+    ['JavaScript', 'for (let i = 1; i < 10; i++) {\n    console.log([i, "item", true]);\n}'],
+]) {
+    test(language + ' highlights every expanded value like the first', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, '# [' + language + ']\n' + loop);
+        await page.getByRole('button', { name: 'Expand all' }).click();
+        const output = page.locator('.output');
+        await expect(output.locator('.result-string')).toHaveCount(9);
+        await expect(output.locator('.result-literal')).toHaveCount(18);
+        for (const selector of ['.result-string', '.result-literal']) {
+            const colours = await page.evaluate(css => Array.from(
+                document.querySelectorAll('.output ' + css), node => getComputedStyle(node).color
+            ), selector);
+            expect(new Set(colours).size).toBe(1);
+        }
+    });
+}

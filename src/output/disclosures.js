@@ -1,4 +1,4 @@
-import { errorPattern } from './resultHighlights.js';
+import { errorPattern, renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
 function originLabel(group, part, line) {
@@ -65,8 +65,7 @@ class Details extends WidgetType {
                 for (const [name, value] of Object.entries(reference(this.group, i, this.line))) {
                     row.setAttribute(name, value);
                 }
-                if (errorPattern.test(part.value)) row.classList.add('cm-run-error');
-                row.textContent = part.value;
+                renderOutputValue(row, this.group.language, part.value);
             }
             block.append(row);
         }

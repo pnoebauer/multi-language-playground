@@ -2,7 +2,7 @@ import { EditorState } from '@codemirror/state';
 import { javascriptLanguage } from '@codemirror/lang-javascript';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { Decoration, EditorView } from '@codemirror/view';
-import { highlightTree, tagHighlighter, tags } from '@lezer/highlight';
+import { highlightCode, highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
 export const errorPattern = /^(?:\w*Error|\w*Exception|Stopped):/;
 const languages = { PY: pythonLanguage, JS: javascriptLanguage };
@@ -15,6 +15,22 @@ const literals = tagHighlighter([
     { tag: tags.string, class: 'result-string' },
     { tag: [tags.number, tags.bool, tags.null], class: 'result-literal' },
 ]);
+
+export function renderOutputValue(row, language, value) {
+    if (errorPattern.test(value)) {
+        row.classList.add('cm-run-error');
+        row.textContent = value;
+        return;
+    }
+    const tree = languages[language].parser.parse(value);
+    highlightCode(value, tree, literals, (text, style) => {
+        if (!style) return row.append(text);
+        const span = document.createElement('span');
+        span.className = style;
+        span.textContent = text;
+        row.append(span);
+    }, () => row.append('\n'));
+}
 
 export const resultHighlights = EditorView.decorations.compute(['doc'], ({ doc }) => {
     const marks = [];
