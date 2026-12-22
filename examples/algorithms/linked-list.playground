@@ -1,0 +1,47 @@
+# [Python]
+class Node:
+    def __init__(self, value, tail=None):
+        self.value, self.tail = value, tail
+
+def reverse(head):
+    prev = None
+    while head:
+        head.tail, prev, head = prev, head, head.tail
+    return prev
+
+def walk(head):
+    while head:
+        yield head.value
+        head = head.tail
+
+head = Node(2, Node(-1, Node(2, Node(8))))
+back = reverse(head)
+print(*walk(back))
+print(*walk(reverse(back)))
+len(list(walk(reverse(None))))
+
+# [JavaScript]
+class Node {
+    constructor(value, tail = null) {
+        this.value = value;
+        this.tail = tail;
+    }
+}
+function reverse(head) {
+    let prev = null;
+    while (head) {
+        [head.tail, prev, head] = [prev, head, head.tail];
+    }
+    return prev;
+}
+function* walk(head) {
+    while (head) {
+        yield head.value;
+        head = head.tail;
+    }
+}
+const head = new Node(2, new Node(-1, new Node(2, new Node(8))));
+const back = reverse(head);
+console.log(...walk(back));
+console.log(...walk(reverse(back)));
+[...walk(reverse(null))].length;

@@ -1,0 +1,31 @@
+# [Python]
+from heapq import heappop, heappush
+edges = [[(1,9),(2,1)],[(3,0)],[(1,2),(3,8)],[(0,2)],[]]
+dist = [0] + [float('inf')] * 4
+queue = [(0,0)]
+while queue:
+    cost, u = heappop(queue)
+    if cost != dist[u]:
+        continue
+    for v, weight in edges[u]:
+        if cost + weight < dist[v]:
+            dist[v] = cost + weight
+            heappush(queue, (dist[v], v))
+for d in dist:
+    print(d if d < float('inf') else -1)
+
+# [JavaScript]
+const edges = [[[1,9],[2,1]],[[3,0]],[[1,2],[3,8]],[[0,2]],[]];
+const dist = [0, Infinity, Infinity, Infinity, Infinity];
+const pending = new Set([0]);
+while (pending.size) {
+    const u = [...pending].reduce((a,b) => dist[a] < dist[b] ? a : b);
+    pending.delete(u);
+    for (const [v, weight] of edges[u]) {
+        if (dist[u] + weight < dist[v]) {
+            dist[v] = dist[u] + weight;
+            pending.add(v);
+        }
+    }
+}
+for (const d of dist) console.log(Number.isFinite(d) ? d : -1);

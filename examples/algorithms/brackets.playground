@@ -1,0 +1,29 @@
+# [Python]
+pairs = {')':'(', ']':'[', '}':'{'}
+def balanced(text):
+    stack = []
+    for c in text:
+        if c in pairs:
+            if not stack or stack.pop() != pairs[c]:
+                return False
+        else:
+            stack.append(c)
+    return not stack
+
+for text in ['', '([])', '([)]', '}', '(((', '['*10000 + ']'*10000]:
+    print(int(balanced(text)))
+
+# [JavaScript]
+const pairs = {')':'(', ']':'[', '}':'{'};
+function balanced(text) {
+    const stack = [];
+    for (const c of text) {
+        if (c in pairs) {
+            if (stack.pop() !== pairs[c]) return false;
+        } else stack.push(c);
+    }
+    return !stack.length;
+}
+for (const text of ['', '([])', '([)]', '}', '(((', '['.repeat(10000) + ']'.repeat(10000)]) {
+    console.log(Number(balanced(text)));
+}

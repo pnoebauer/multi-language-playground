@@ -1,0 +1,37 @@
+# [Python]
+trie = {}
+for word in ["car", "cart", "cat", "cat", "🌲", ""]:
+    node = trie
+    for char in word:
+        node = node.setdefault(char, {})
+    node[None] = True
+
+def count(node):
+    return int(None in node) + sum(count(v) for k,v in node.items() if k is not None)
+
+for prefix in ["", "ca", "car", "cart", "z", "🌲"]:
+    node = trie
+    for char in prefix:
+        node = node.get(char, {})
+    print(count(node))
+
+# [JavaScript]
+const trie = new Map();
+for (const word of ["car", "cart", "cat", "cat", "🌲", ""]) {
+    let node = trie;
+    for (const char of word) {
+        if (!node.has(char)) node.set(char, new Map());
+        node = node.get(char);
+    }
+    node.set(null, true);
+}
+function count(node) {
+    let n = Number(node.has(null));
+    for (const [key, child] of node) if (key !== null) n += count(child);
+    return n;
+}
+for (const prefix of ["", "ca", "car", "cart", "z", "🌲"]) {
+    let node = trie;
+    for (const char of prefix) node = node.get(char) ?? new Map();
+    console.log(count(node));
+}

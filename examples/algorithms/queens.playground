@@ -1,0 +1,24 @@
+# [Python]
+def queens(n, path=()):
+    row = len(path)
+    if row == n:
+        return 1
+    return sum(queens(n, path + (col,)) for col in range(n)
+               if all(col != x and abs(col-x) != row-y for y,x in enumerate(path)))
+
+for n in range(9):
+    print(queens(n))
+
+# [JavaScript]
+function queens(n, path = []) {
+    const row = path.length;
+    if (row === n) return 1;
+    let count = 0;
+    for (let col = 0; col < n; col++) {
+        if (path.every((x,y) => col !== x && Math.abs(col-x) !== row-y)) {
+            count += queens(n, [...path, col]);
+        }
+    }
+    return count;
+}
+for (let n = 0; n <= 8; n++) console.log(queens(n));

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -214,3 +215,25 @@ test('a thousand iterations preserve every event and its order', async () => {
         'for (let i = 0; i < 1000; i++) console.log(i * i);',
         Array.from({ length: 1000 }, (_, i) => String(i * i)));
 });
+
+function algorithm(name, expected) {
+    test(name + ' produces matching results in both languages', async () => {
+        const source = readFileSync('examples/algorithms/' + name + '.playground', 'utf8');
+        const results = await run(source);
+        for (const language of ['python', 'javascript']) {
+            const result = results[language];
+            assert.ok(result?.stdout, result?.error);
+            const { events } = JSON.parse(result.stdout);
+            assert.deepEqual(events.map(event => event.text), expected.map(String), language);
+        }
+    });
+}
+
+algorithm('linked-list', ['8 2 -1 2', '2 -1 2 8', 0]);
+algorithm('union-find', [7, 6, 5, 5, 5, 4]);
+algorithm('trie', [5, 3, 2, 1, 0, 1]);
+algorithm('shortest-path', [0, 3, 1, 3, -1]);
+algorithm('queens', [1, 1, 0, 0, 2, 10, 4, 40, 92]);
+algorithm('brackets', [1, 1, 0, 0, 0, 1]);
+algorithm('fibonacci', [0, 1, '354224848179261915075', 102334155,
+    '222232244629420445529739893461909967206666939096499764990979600', '354224848179261915075']);

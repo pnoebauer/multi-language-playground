@@ -1,0 +1,16 @@
+# [Python]
+from functools import cache
+@cache
+def fib(n):
+    return n if n < 2 else fib(n-1) + fib(n-2)
+
+for n in [0, 1, 100, 40, 300, 100]:
+    print(fib(n))
+
+# [JavaScript]
+const memo = new Map([[0,0n], [1,1n]]);
+function fib(n) {
+    if (!memo.has(n)) memo.set(n, fib(n-1) + fib(n-2));
+    return memo.get(n);
+}
+for (const n of [0, 1, 100, 40, 300, 100]) console.log(String(fib(n)));
