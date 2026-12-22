@@ -6,7 +6,10 @@ import { highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
 export const errorPattern = /^(?:\w*Error|\w*Exception|Stopped):/;
 const languages = { PY: pythonLanguage, JS: javascriptLanguage };
-const label = Decoration.mark({ class: 'result-label' });
+const labels = {
+    PY: Decoration.mark({ class: 'result-label python', attributes: { title: 'Python' } }),
+    JS: Decoration.mark({ class: 'result-label javascript', attributes: { title: 'JavaScript' } }),
+};
 const error = Decoration.line({ class: 'cm-run-error' });
 const literals = tagHighlighter([
     { tag: tags.string, class: 'result-string' },
@@ -22,7 +25,7 @@ export const resultHighlights = EditorView.decorations.compute(['doc'], ({ doc }
         const language = prefix && languages[prefix[1]];
         const start = line.from + (prefix?.[0].length ?? 0);
         const value = doc.sliceString(start, line.to);
-        if (language) marks.push(label.range(line.from, start));
+        if (language) marks.push(labels[prefix[1]].range(line.from, start));
 
         if (errorPattern.test(value)) {
             marks.push(error.range(line.from));

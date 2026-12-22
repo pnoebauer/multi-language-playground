@@ -87,7 +87,6 @@ main .cm-scroller {
   padding-inline: 1ch;
 }
 
-.output .result-label { color: var(--muted); }
 .output .result-literal { color: var(--number); }
 .output .result-string { color: var(--string); }
 
@@ -236,20 +235,24 @@ main .output .cm-line.linked-line.cm-run-error {
 
 .output {
   --arrow: 3.5ch;
-  --language: 4ch;
+  --language: 4.5ch;
+  --line-inset: .4em;
+  --value-inset: calc(var(--arrow) + var(--language));
 }
 
 .output .cm-line, .output .output-details {
-  padding-inline-start: .4em;
+  padding-inline-start: var(--line-inset);
 }
 
 .output .result-label {
   display: inline-block;
   inline-size: var(--language);
-  transform: scale(.82);
-  transform-origin: left center;
-  font-weight: 600;
+  color: transparent;
+  background: left top .12em / .95em .95em no-repeat;
 }
+
+.result-label.python { background-image: url('./output/icons/python.svg'); }
+.result-label.javascript { background-image: url('./output/icons/javascript.svg'); }
 
 .output .cm-line:not(:has(.output-summary)) .result-label {
   margin-inline-start: var(--arrow);
@@ -260,7 +263,7 @@ main .output .cm-line.linked-line.cm-run-error {
   block-size: 1lh;
 }
 .output .output-details > div {
-  padding-inline-start: calc(var(--arrow) + var(--language));
+  padding-inline-start: var(--value-inset);
 }
 
 .output-details > .new-call { margin-block-start: .5lh; }
@@ -274,16 +277,21 @@ main .output .cm-line.linked-line.cm-run-error {
   content: '';
   position: absolute;
   inset-block-start: 0;
-  inset-inline-end: 1ch;
   display: flex;
   align-items: center;
   block-size: calc(var(--rows) * 1lh);
   pointer-events: none;
 }
-.output [data-reference]::before { border-inline-end: thin solid var(--muted); }
+.output [data-reference]::before {
+  inset-inline-start: calc(var(--value-inset) - 1ch);
+  border-inline-start: thin solid var(--muted);
+}
+.output .cm-line[data-reference]::before {
+  margin-inline-start: var(--line-inset);
+}
 .output [data-reference]::after {
   content: attr(data-reference);
-  padding-inline-end: 1ch;
+  inset-inline-end: 1ch;
   color: var(--muted);
   transform: scale(.85);
   transform-origin: right center;
