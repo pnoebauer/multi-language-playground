@@ -1,0 +1,71 @@
+# [Python]
+from collections import OrderedDict
+
+class Cache(OrderedDict):
+    def visit(self, key, limit):
+        hit = key in self
+        self[key] = True
+        self.move_to_end(key)
+        if len(self) > limit:
+            del self[next(iter(self))]
+        return hit
+
+def trace(fn):
+    def wrapped(*args):
+        hits = fn(*args)
+        print(f"hits: {hits}")
+    return wrapped
+
+@trace
+def replay(keys, limit):
+    cache = Cache()
+    hits = 0
+    for key in keys:
+        hit = cache.visit(key, limit)
+        hits += hit
+        print(key, "hit" if hit else "miss", "".join(cache))
+    return hits
+
+replay("ABA", 2)
+replay("ABCA", 2)
+replay("ABACB", 2)
+replay("ABACABA", 3)
+
+# [JavaScript]
+class Cache extends Map {
+    visit(key, limit) {
+        const hit = this.delete(key);
+        this.set(key, true);
+        if (this.size > limit) this.delete(this.keys().next().value);
+        return hit;
+    }
+}
+
+const trace = fn => (...args) => {
+    const hits = fn(...args);
+    console.log("hits: " + hits);
+};
+
+const replay = trace((keys, limit) => {
+    const cache = new Cache();
+    let hits = 0;
+    for (const key of keys) {
+        const hit = cache.visit(key, limit);
+        hits += Number(hit);
+        console.log(key, hit ? "hit" : "miss", [...cache.keys()].join(""));
+    }
+    return hits;
+});
+
+replay("ABA", 2);
+replay("ABCA", 2);
+replay("ABACB", 2);
+replay("ABACABA", 3);
+
+# [Python]
+replay("", 2)
+replay("AAA", 0)
+
+# [JavaScript]
+replay("", 2);
+replay("AAA", 0);

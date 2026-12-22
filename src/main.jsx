@@ -23,7 +23,13 @@ if (native) {
     const params = new URLSearchParams(location.search);
     const example = params.get('examples');
     const showOutputs = example === 'outputs';
-    const text = example === 'graph' ? graph : showOutputs ? outputs
+    let text = example === 'graph' ? graph : showOutputs ? outputs
         : params.has('examples') ? welcome + "\n" + starter : '';
+    if (example === 'algorithms') {
+        const files = import.meta.glob('../examples/{cache,algorithms/*}.playground', { query: '?raw', import: 'default' });
+        const { '../examples/cache.playground': cache, ...algorithms } = files;
+        const programs = await Promise.all([cache, ...Object.values(algorithms)].map(load => load()));
+        text = programs.join('\n');
+    }
     render({ tabs: [{ id: 'browser', language: 'python', text, position: showOutputs ? 'call' : 'line' }], active: 0 });
 }
