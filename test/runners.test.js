@@ -48,3 +48,8 @@ test('all prints from one loop stay in order on the same line', () => {
     const code = 'for i in range(3): print(i)';
     assert.deepEqual(execute('python', [{ start: 1, code }]), { 1: ['0', '1', '2'] });
 });
+
+test('Python records expressions in class methods without name mangling', () => {
+    const code = 'class Demo:\n    def run(self):\n        6 * 7\nDemo().run()';
+    assert.deepEqual(execute('python', [{ start: 1, code }]), { 3: ['42'] });
+});

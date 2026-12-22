@@ -34,8 +34,11 @@ def tracked_print(*args, sep=" ", end="\n", file=None, flush=False):
 class ShowExpressions(ast.NodeTransformer):
     def __init__(self, tree):
         self.docstrings = {
-            node.body[0] for node in ast.walk(tree)
-            if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            node.body[0]
+            for node in ast.walk(tree)
+            if isinstance(
+                node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+            )
             and ast.get_docstring(node) is not None
         }
 
@@ -50,15 +53,21 @@ class ShowExpressions(ast.NodeTransformer):
 
         expression = self.visit(node.value)
         call = ast.Call(
-            func=ast.Name(id="__record", ctx=ast.Load()),
-            args=[ast.Constant(node.lineno), expression, ast.Constant(isinstance(node.value, ast.Call))],
+            # func=ast.Name(id="__record", ctx=ast.Load()), --->>> BUG
+            func=ast.Name(id="_record", ctx=ast.Load()),
+            args=[
+                ast.Constant(node.lineno),
+                expression,
+                ast.Constant(isinstance(node.value, ast.Call)),
+            ],
             keywords=[],
         )
         return ast.copy_location(ast.Expr(value=call), node)
 
 
 sections = json.load(sys.stdin)
-scope = {"__record": record, "print": tracked_print, "__name__": "__main__"}
+# scope = {"__record": record, "print": tracked_print, "__name__": "__main__"} , --->>> BUG
+scope = {"_record": record, "print": tracked_print, "__name__": "__main__"}
 
 for section in sections:
     start = section["start"]
@@ -83,7 +92,12 @@ for section in sections:
     except BaseException as exc:
         tb = traceback.extract_tb(exc.__traceback__)
         line = next(
-            (frame.lineno for frame in reversed(tb) if frame.filename == "<playground>"), start
+            (
+                frame.lineno
+                for frame in reversed(tb)
+                if frame.filename == "<playground>"
+            ),
+            start,
         )
         add(line, f"{type(exc).__name__}: {exc}")
 
