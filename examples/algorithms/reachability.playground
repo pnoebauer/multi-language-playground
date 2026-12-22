@@ -1,0 +1,41 @@
+# [Python]
+from collections import deque
+graph = {0:[1,2], 1:[2], 2:[0], 3:[0], 4:[3,1], 5:[4,6], 6:[5]}
+def bfs(start):
+    queue = deque([(start, 0)])
+    seen = {start}
+    while queue:
+        node, depth = queue.popleft()
+        print(f"{start} → {node}  depth {depth}")
+        for child in graph[node]:
+            if child not in seen:
+                seen.add(child)
+                queue.append((child, depth + 1))
+    return len(seen)
+
+bfs(0)
+bfs(3)
+bfs(4)
+bfs(5)
+
+# [JavaScript]
+const graph = [[1,2], [2], [0], [0], [3,1], [4,6], [5]];
+function bfs(start) {
+    const queue = [[start, 0]];
+    const seen = new Set([start]);
+    for (const [node, depth] of queue) {
+        console.log(`${start} → ${node}  depth ${depth}`);
+        for (const child of graph[node]) {
+            if (!seen.has(child)) {
+                seen.add(child);
+                queue.push([child, depth + 1]);
+            }
+        }
+    }
+    return seen.size;
+}
+
+bfs(0);
+bfs(3);
+bfs(4);
+bfs(5);

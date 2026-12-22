@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.jsx';
 import starter from '../examples/batch.txt?raw';
+import graph from '../examples/algorithms/reachability.playground?raw';
 import outputs from '../examples/outputs.playground?raw';
 import welcome from '../examples/welcome.txt?raw';
 
@@ -20,8 +21,9 @@ if (native) {
     native.postMessage({ action: 'ready', example: welcome + "\n" + starter });
 } else {
     const params = new URLSearchParams(location.search);
-    const showOutputs = params.get('examples') === 'outputs';
-    const text = showOutputs ? outputs
+    const example = params.get('examples');
+    const showOutputs = example === 'outputs';
+    const text = example === 'graph' ? graph : showOutputs ? outputs
         : params.has('examples') ? welcome + "\n" + starter : '';
     render({ tabs: [{ id: 'browser', language: 'python', text, position: showOutputs ? 'call' : 'line' }], active: 0 });
 }
