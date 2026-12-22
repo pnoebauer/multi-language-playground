@@ -31,8 +31,10 @@ for (const [language, digit, comment] of [['py', 1, '#'], ['js', 2, '//']]) {
 test('repairing an error removes the highlight and updates the same row', async ({ page }) => {
     await edit(page, '#%% py\n6/0');
     const line = page.locator('.output .cm-line').nth(1);
+    await page.keyboard.press('ArrowUp');
     await expect(line).toHaveClass(/cm-run-error/);
     await expect(line).toContainText('ZeroDivisionError');
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Backspace');
     await page.keyboard.type('2');
     await expect(line).toHaveText('PY 3.0');

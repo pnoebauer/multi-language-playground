@@ -11,6 +11,10 @@ function add(line, text, call = line) {
   events.push({ line, call, text });
 }
 
+function reportError(line, text) {
+  events.push({ line, call: line, text, error: true });
+}
+
 function log(...args) {
   const frames = getCallSites(100).filter(frame => frame.scriptName === 'playground.js');
   add(frames[0]?.lineNumber ?? 1, format(...args), frames.at(-1)?.lineNumber);
@@ -61,10 +65,10 @@ for (const { code, start } of sections) {
   } catch (error) {
     if (error?.loc) {
       const line = offset + error.loc.line;
-      add(line, 'SyntaxError: ' + error.message.replace(/ \(\d+:\d+\)$/, ''));
+      reportError(line, 'SyntaxError: ' + error.message.replace(/ \(\d+:\d+\)$/, ''));
     } else {
       const line = String(error?.stack).match(/playground\.js:(\d+)/);
-      add(line ? Number(line[1]) : start, error?.name ? error.name + ': ' + error.message : String(error));
+      reportError(line ? Number(line[1]) : start, error?.name ? error.name + ': ' + error.message : String(error));
     }
   }
 }

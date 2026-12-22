@@ -8,13 +8,13 @@ import traceback
 events = []
 
 
-def add(line, text):
+def add(line, text, *, error=False):
     frame = sys._getframe(1)
     while frame and frame.f_code.co_filename != "<playground>":
         frame = frame.f_back
     while frame and frame.f_back and frame.f_back.f_code.co_filename == "<playground>":
         frame = frame.f_back
-    events.append(dict(line=line, call=frame.f_lineno if frame else line, text=text))
+    events.append(dict(line=line, call=frame.f_lineno if frame else line, text=text, error=error))
 
 
 def record(line, value, call=False):
@@ -76,7 +76,7 @@ for section in sections:
         tree = ast.parse(section["code"], filename="<playground>")
         ast.increment_lineno(tree, start - 1)
     except SyntaxError as exc:
-        add(start + (exc.lineno or 1) - 1, f"SyntaxError: {exc.msg}")
+        add(start + (exc.lineno or 1) - 1, f"SyntaxError: {exc.msg}", error=True)
         continue
 
     try:
@@ -88,7 +88,7 @@ for section in sections:
         with contextlib.redirect_stderr(stderr_buffer):
             exec(compile(tree, "<playground>", "exec"), scope, scope)
     except SyntaxError as exc:
-        add(exc.lineno or start, f"SyntaxError: {exc.msg}")
+        add(exc.lineno or start, f"SyntaxError: {exc.msg}", error=True)
     except BaseException as exc:
         tb = traceback.extract_tb(exc.__traceback__)
         line = next(
@@ -99,7 +99,7 @@ for section in sections:
             ),
             start,
         )
-        add(line, f"{type(exc).__name__}: {exc}")
+        add(line, f"{type(exc).__name__}: {exc}", error=True)
 
     if stderr_buffer.getvalue():
         add(start, stderr_buffer.getvalue().rstrip())

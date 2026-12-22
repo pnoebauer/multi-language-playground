@@ -22,7 +22,16 @@ function App({ tab, session, native }) {
     const editor = useRef(null);
     const results = useRef(null);
 
+    const [editingLine, setEditingLine] = useState(null);
+
     function onUpdate({ view, selectionSet, focusChanged, docChanged }) {
+        if (view === editor.current?.view && (selectionSet || docChanged || focusChanged)) {
+            const { doc, selection } = view.state;
+            const line = doc.lineAt(selection.main.head).number;
+            if (!view.hasFocus) setEditingLine(null);
+            else if (docChanged) setEditingLine(line);
+            else setEditingLine(previous => previous === line ? line : null);
+        }
         if (native && selectionSet && view === editor.current?.view) {
             native.postMessage({ action: 'cursor', id: tab.id, cursor: view.state.selection.main.head });
         }
@@ -51,7 +60,7 @@ function App({ tab, session, native }) {
     const [source, setSource] = useState(tab.text);
     const [position, setPosition] = useState(tab.position ?? 'line');
     const [expanded, setExpanded] = useState(new Set());
-    const { text, groups } = useOutput(source, position, tab.language, expanded);
+    const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
     const allOpen = expandable.length > 0 && expandable.every(line => expanded.has(line));
     const base = useMemo(() => editorExtensions(tab.language), [tab.language]);

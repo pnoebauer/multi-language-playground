@@ -157,6 +157,7 @@ test('a multiline print preserves empty lines and stays open on rerun', async ({
 test('a later exception is visible even before expansion', async ({ page, appURL }) => {
     await page.goto(appURL);
     await edit(page, 'print(1); 1/0');
+    await page.keyboard.press('Enter');
     await page.getByRole('button', { name: /2 outputs · error/ }).click();
     await expect(page.locator('.output-details .cm-run-error')).toContainText('ZeroDivisionError');
 });
@@ -169,13 +170,34 @@ test('typing keeps the toolbar stable while the runner is busy and after an erro
     await expect(expand).toBeEnabled();
     const sync = page.getByRole('button', { name: /Sync scroll/ });
     const initial = await sync.boundingBox();
-    const pending = new Promise(resolve => page.route('**/run', resolve));
+    const pending = new Promise(resolve => page.route('**/run', resolve, { times: 1 }));
     await page.keyboard.press('Backspace');
     const request = await pending;
     await expect(expand).toBeEnabled();
     await expect(page.locator('.output .cm-line')).toHaveText('PY 1 · 2');
     await request.continue();
     await expect(expand).toBeDisabled();
-    await expect(page.locator('.output .cm-line')).toContainText('SyntaxError');
+    await expect(page.locator('.output .cm-line')).toBeEmpty();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.output .cm-line').first()).toContainText('SyntaxError');
     expect(await sync.boundingBox()).toEqual(initial);
 });
+
+for (const [lang, code, error] of [
+    ['py', 'print("Error: sample"); 1/0', 'ZeroDivisionError'],
+    ['js', 'console.log("Error: sample"); missing()', 'ReferenceError'],
+]) {
+    test(lang + ' reveals the error only after leaving the edited line', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, '#%% ' + lang + '\n' + code);
+        const row = page.locator('.output .cm-line').nth(1);
+        await expect(row).toHaveText(lang.toUpperCase() + ' Error: sample');
+        await page.keyboard.press('ArrowLeft');
+        await expect(row).not.toContainText(error);
+        await page.keyboard.press('ArrowUp');
+        await expect(row).toContainText(error);
+        await page.keyboard.press('ArrowDown');
+        await expect(row).toContainText(error);
+    });
+}
+
