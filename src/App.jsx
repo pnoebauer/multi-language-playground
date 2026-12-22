@@ -74,6 +74,17 @@ function App({ tab, session, native }) {
         })),
     ], [groups, expanded]);
 
+    function revealSource(event) {
+        const value = event.target.closest('[data-source]');
+        if (!value || !window.getSelection().isCollapsed) return;
+        const view = editor.current.view;
+        const line = Number(value.dataset.source);
+        if (!line || line > view.state.doc.lines) return;
+        const { from, to } = view.state.doc.line(line);
+        view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
+        view.focus();
+    }
+
     function update(text, mode) {
         setSource(text);
         setPosition(mode);
@@ -128,6 +139,7 @@ function App({ tab, session, native }) {
             } right={
                 <CodeMirror
                     ref={results}
+                    onClick={revealSource}
                     onUpdate={onUpdate}
                     className="output"
                     aria-label="Output"

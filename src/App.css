@@ -241,3 +241,6 @@ main .output .cm-line.linked-line.cm-run-error {
   font-size: .8em;
   margin-inline-start: 1.5ch;
 }
+
+.output [data-source] { cursor: pointer; }
+.output [data-source]:hover { text-decoration: underline; }

@@ -81,7 +81,7 @@ for (const [mode, language, sourceText, value] of [
         await expect(page.locator('.source .cm-content')).toBeFocused();
         await left.first().click();
         await expect(page.locator('.linked-line')).toHaveCount(0);
-        await right.nth(index).click();
+        await right.nth(index).locator('.result-label').click({ position: { x: 4, y: 6 } });
         await expect(left.nth(index)).toHaveClass(/linked-line/);
         await expect(page.locator('.output .cm-content')).toBeFocused();
     });
@@ -223,3 +223,19 @@ test('a new line keeps expanded results visible throughout the run', async ({ pa
     await collapse.click();
     await expect(details).toHaveCount(0);
 });
+
+for (const [lang, caller, producer] of [['Python', 12, 11], ['JavaScript', 23, 22]]) {
+    for (const open of [false, true]) {
+        test(lang + ' follows the exact print in ' + (open ? 'expanded' : 'collapsed') + ' calls', async ({ page, appURL }) => {
+            await page.goto(appURL);
+            await edit(page, wrappers);
+            await page.getByRole('combobox').selectOption('call');
+            const row = page.locator('.output .cm-line').nth(caller - 1);
+            if (open) await row.getByRole('button').click();
+            const hello = open ? page.locator('.output-details [data-source="' + producer + '"]') : row.getByText('hello', { exact: true });
+            await hello.click();
+            await expect(page.locator('.source .cm-activeLine')).toHaveText(wrappers.split('\n')[producer - 1].trim());
+            expect(await page.evaluate(() => window.getSelection().toString().trim())).toBe(wrappers.split('\n')[producer - 1].trim());
+        });
+    }
+}

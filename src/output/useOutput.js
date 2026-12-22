@@ -22,11 +22,9 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
         if (current.length !== previous.length && current[index] !== previous[index]) return '';
         const first = row[0];
         const parts = row.flatMap(event => event.text.split(/\r\n?|\n/).map((value, i) => ({
-            value, continuation: i > 0, origin: position === 'line' ? event.call : event.line,
+            value, source: event.line, continuation: i > 0, origin: position === 'line' ? event.call : event.line,
         })));
-        if (parts.length > 1 || parts[0].origin && parts[0].origin !== index + 1) {
-            groups.set(index + 1, { parts, count: row.length, position });
-        }
+        groups.set(index + 1, { parts, count: row.length, position });
         const value = expanded.has(index + 1) ? parts[0].value
             : parts.map(part => part.value).join(' · ');
         return first.language + '  ' + value;

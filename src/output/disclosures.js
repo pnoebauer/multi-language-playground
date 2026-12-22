@@ -44,6 +44,7 @@ class Details extends WidgetType {
         } else {
             for (const part of parts.slice(1)) {
                 const row = document.createElement('div');
+                row.dataset.source = part.source;
                 row.title = originLabel(this.group, part, this.line);
                 if (row.title && !part.continuation) row.dataset.reference = row.title;
                 if (errorPattern.test(part.value)) row.className = 'cm-run-error';
@@ -62,6 +63,19 @@ export function disclosures(groups, expanded, toggle) {
             if (line > doc.lines) continue;
             const { from, to } = doc.line(line);
             const open = expanded.has(line) && group.parts.length > 1;
+            if (toggle) {
+                let start = from + 4;
+                for (const part of group.parts) {
+                    const end = start + part.value.length;
+                    if (end > to) break;
+                    if (end > start) {
+                        const attributes = { 'data-source': String(part.source) };
+                        marks.push(Decoration.mark({ attributes }).range(start, end));
+                    }
+                    if (open) break;
+                    start = end + ' · '.length;
+                }
+            }
             if (toggle && (open || group.parts.length === 1)) {
                 const title = originLabel(group, group.parts[0], line);
                 if (title) {
