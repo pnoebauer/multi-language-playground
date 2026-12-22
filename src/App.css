@@ -148,3 +148,12 @@ main .cm-scroller {
   background-repeat: no-repeat;
   background-size: 0.1em 100%;
 }
+
+main .cm-editor .cm-line.linked-line {
+  background-color: color-mix(in srgb, var(--focus) 16%, var(--workspace));
+  box-shadow: inset .15em 0 var(--focus);
+}
+
+main .output .cm-line.linked-line.cm-run-error {
+  background-color: color-mix(in srgb, var(--error) 16%, var(--workspace));
+}

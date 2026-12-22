@@ -1,3 +1,5 @@
+import { linkedLine, linkSelection } from './editor/linkedLine.js';
+import { EditorView } from '@codemirror/view';
 import { SplitPane } from './editor/SplitPane.jsx';
 import { useOutput } from './output/useOutput.js';
 import { resultHighlights, preserveOutputLines } from './output/resultHighlights.js';
@@ -8,9 +10,26 @@ import { editorExtensions } from './editor/playgroundLanguage.js';
 import starter from '../examples/batch.txt?raw';
 import './App.css';
 
+
+const outputExtensions = [
+    resultHighlights, preserveOutputLines, linkedLine,
+    EditorView.contentAttributes.of({ tabindex: '0' }),
+];
+
+const sourceExtensions = [...editorExtensions, linkedLine];
+
 function App() {
     const editor = useRef(null);
     const results = useRef(null);
+
+    function onUpdate({ view, selectionSet, focusChanged, docChanged }) {
+        if (docChanged && view === results.current?.view) {
+            syncScroll({ target: editor.current?.view?.scrollDOM });
+        }
+        if (selectionSet || focusChanged || docChanged) {
+            queueMicrotask(() => linkSelection(editor.current?.view, results.current?.view));
+        }
+    }
 
     const mirrored = useRef(new WeakMap());
 
@@ -54,19 +73,17 @@ function App() {
                     className="source"
                     height="100%"
                     theme="dark"
-                    extensions={editorExtensions}
+                    extensions={sourceExtensions}
+                    onUpdate={onUpdate}
                     onChange={setSource}
                 />
             } right={
                 <CodeMirror
                     ref={results}
-                    onUpdate={({ docChanged }) => {
-                        if (!docChanged) return;
-                        syncScroll({ target: editor.current?.view?.scrollDOM });
-                    }}
+                    onUpdate={onUpdate}
                     className="output"
                     aria-label="Output"
-                    extensions={[resultHighlights, preserveOutputLines]}
+                    extensions={outputExtensions}
                     value={output}
                     height="100%"
                     theme="dark"

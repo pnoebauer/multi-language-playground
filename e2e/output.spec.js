@@ -61,3 +61,40 @@ test('restoring matched lines realigns a scrolled editor', async ({ page, appURL
     await expect(source).toBeInViewport();
     await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
 });
+
+for (const [mode, language, sourceText, value] of [
+    ['line', 'PY', "print('hello')", 'PY hello · hello'],
+    ['line', 'JS', "const greet = decorate(() => console.log('hello'));", 'JS hello'],
+    ['call', 'PY', 'greet()', 'PY ****** · hello · ******---'],
+    ['call', 'JS', 'greet();', 'JS ****** · hello · ******---'],
+]) {
+    test(language + ' links results both ways by ' + mode, async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, wrappers);
+        await page.getByRole('combobox').selectOption(mode);
+        const index = wrappers.split('\n').findLastIndex(line => line.trim() === sourceText);
+        const left = page.locator('.source .cm-line');
+        const right = page.locator('.output .cm-line');
+        await expect(right.nth(index)).toHaveText(value);
+        await left.nth(index).click();
+        await expect(page.locator('.output .linked-line')).toHaveText(value);
+        await expect(page.locator('.source .cm-content')).toBeFocused();
+        await left.first().click();
+        await expect(page.locator('.linked-line')).toHaveCount(0);
+        await right.nth(index).click();
+        await expect(left.nth(index)).toHaveClass(/linked-line/);
+        await expect(page.locator('.output .cm-content')).toBeFocused();
+    });
+}
+
+test('keyboard navigation follows results and clears when a result disappears', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, '# [Python]\n3*4\n6*7');
+    const linked = page.locator('.output .linked-line');
+    await expect(linked).toHaveText('PY 42');
+    await page.keyboard.press('ArrowUp');
+    await expect(linked).toHaveText('PY 12');
+    await page.keyboard.press('ControlOrMeta+/');
+    await expect(page.locator('.output .cm-line').last()).toHaveText('PY 42');
+    await expect(page.locator('.linked-line')).toHaveCount(0);
+});
