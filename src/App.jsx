@@ -21,6 +21,7 @@ function App({ tab, session, native }) {
 
     const editor = useRef(null);
     const results = useRef(null);
+    const clickedResult = useRef(null);
 
     const [editingLine, setEditingLine] = useState(null);
 
@@ -39,7 +40,8 @@ function App({ tab, session, native }) {
             syncScroll({ target: editor.current?.view?.scrollDOM });
         }
         if (selectionSet || focusChanged || docChanged) {
-            queueMicrotask(() => linkSelection(editor.current?.view, results.current?.view));
+            if (selectionSet || docChanged || (view === results.current?.view && view.hasFocus)) clickedResult.current = null;
+            queueMicrotask(() => linkSelection(editor.current?.view, results.current?.view, clickedResult.current));
         }
     }
 
@@ -83,6 +85,8 @@ function App({ tab, session, native }) {
         const { from, to } = view.state.doc.line(line);
         view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
         view.focus();
+        clickedResult.current = { line: Number(value.dataset.row), part: Number(value.dataset.part) };
+        linkSelection(view, results.current.view, clickedResult.current);
     }
 
     function update(text, mode) {

@@ -1,3 +1,4 @@
+import { linkedLine } from '../editor/linkedLine.js';
 import { errorPattern, renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
@@ -43,9 +44,20 @@ class Summary extends WidgetType {
 }
 
 class Details extends WidgetType {
-    constructor(group, line, spacer) {
+    constructor(group, line, spacer, selected) {
         super();
-        Object.assign(this, { group, line, spacer });
+        Object.assign(this, { group, line, spacer, selected });
+    }
+
+    eq(other) {
+        return this.group === other.group && this.selected === other.selected;
+    }
+
+    updateDOM(block, view, previous) {
+        if (previous?.group !== this.group) return false;
+        block.querySelector('.linked-line')?.classList.remove('linked-line');
+        block.children[this.selected - 1]?.classList.add('linked-line');
+        return true;
     }
 
     toDOM() {
@@ -62,6 +74,9 @@ class Details extends WidgetType {
             if (!this.spacer) {
                 row.dataset.source = part.source;
                 row.title = originLabel(this.group, part, this.line);
+                row.dataset.row = this.line;
+                row.dataset.part = i;
+                if (i === this.selected) row.classList.add('linked-line');
                 for (const [name, value] of Object.entries(reference(this.group, i, this.line))) {
                     row.setAttribute(name, value);
                 }
@@ -74,7 +89,9 @@ class Details extends WidgetType {
 }
 
 export function disclosures(groups, expanded, toggle) {
-    return EditorView.decorations.compute(['doc'], ({ doc }) => {
+    return EditorView.decorations.compute(toggle ? ['doc', linkedLine] : ['doc'], state => {
+        const { doc } = state;
+        const selected = toggle && state.field(linkedLine);
         const marks = [];
         for (const [line, group] of groups) {
             if (line > doc.lines) continue;
@@ -86,7 +103,7 @@ export function disclosures(groups, expanded, toggle) {
                     const end = start + part.value.length;
                     if (end > to) break;
                     if (end > start) {
-                        const attributes = { 'data-source': String(part.source) };
+                        const attributes = { 'data-source': String(part.source), 'data-row': String(line), 'data-part': '0' };
                         marks.push(Decoration.mark({ attributes }).range(start, end));
                     }
                     if (open) break;
@@ -105,7 +122,7 @@ export function disclosures(groups, expanded, toggle) {
                 marks.push(Decoration.widget({ widget, side: -1 }).range(from));
             }
             if (open) {
-                const widget = new Details(group, line, !toggle);
+                const widget = new Details(group, line, !toggle, selected?.line === line ? selected.part : 0);
                 marks.push(Decoration.widget({ widget, block: true, side: 1 }).range(to));
             }
         }

@@ -235,6 +235,7 @@ for (const [lang, caller, producer] of [['Python', 12, 11], ['JavaScript', 23, 2
             if (open) await row.getByRole('button').click();
             const hello = open ? page.locator('.output-details [data-source="' + producer + '"]') : row.getByText('hello', { exact: true });
             await hello.click();
+            if (open) await expect(page.locator('.output .linked-line')).toHaveText('hello');
             await expect(page.locator('.source .cm-activeLine')).toHaveText(wrappers.split('\n')[producer - 1].trim());
             expect(await page.evaluate(() => window.getSelection().toString().trim())).toBe(wrappers.split('\n')[producer - 1].trim());
         });
@@ -314,4 +315,29 @@ for (const [language, loop] of [
             expect(new Set(colours).size).toBe(1);
         }
     });
+}
+
+for (const mode of ['line', 'call']) {
+    for (const language of ['Python', 'JavaScript']) {
+        test(language + ' keeps the clicked iteration highlighted in ' + mode, async ({ page, appURL }) => {
+            const python = language === 'Python';
+            const loop = python ? 'for i in range(1, 10):\n    print(i)' :
+                'for (let i = 1; i < 10; i++) {\n    console.log(i);\n}';
+            await page.goto(appURL);
+            await edit(page, '# [' + language + ']\n' + loop + '\n6 * 7');
+            await page.getByRole('combobox').selectOption(mode);
+            await page.getByRole('button', { name: 'Expand all' }).click();
+            const values = page.locator('.output [data-source="3"]');
+            const selected = page.locator('.output .linked-line');
+            for (const i of [5, 9, 1, 2]) {
+                await values.nth(i - 1).click();
+                await expect(selected).toHaveCount(1);
+                await expect(selected).toHaveText(i === 1 ? /1$/ : String(i));
+                await expect(page.locator('.source .cm-activeLine')).toHaveText(loop.split('\n')[1].trim());
+            }
+            await page.keyboard.press('ArrowLeft');
+            await page.keyboard.press('ArrowUp');
+            await expect(selected).toHaveCount(0);
+        });
+    }
 }
