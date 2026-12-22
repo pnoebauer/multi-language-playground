@@ -287,12 +287,12 @@ show(1)
         for (const index of [2, 5]) expect(boxes[index].y - boxes[index-1].y).toBeCloseTo(step * 1.5, 1);
         const source = page.locator('.source .cm-line').last();
         const result = page.locator('.output .cm-line').last();
-        await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
         if (!sync) {
             await expect(page.locator('.source .output-details')).toHaveCount(0);
             expect((await result.boundingBox()).y).toBeGreaterThan((await source.boundingBox()).y);
             await page.getByRole('checkbox').check();
         }
+        await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
     });
 }
 
