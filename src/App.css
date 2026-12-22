@@ -224,3 +224,6 @@ button.output-summary:hover { text-decoration: underline; }
   block-size: 1lh;
 }
 .output-details > div[data-origin=""]::after { content: none; }
+
+.expand { min-inline-size: 12ch; }
+.expand:disabled { opacity: .55; cursor: default; }

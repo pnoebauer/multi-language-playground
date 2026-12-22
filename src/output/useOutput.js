@@ -62,7 +62,7 @@ export function useOutput(source, position, language, expanded) {
         return () => controller.abort();
     }, [source, revision, language]);
     return useMemo(() => {
-        if (result?.source !== source) return { text: source.replace(/[^\n]+/g, ''), groups: new Map() };
+        if (!result || result.source.split('\n').length !== source.split('\n').length) return { text: source.replace(/[^\n]+/g, ''), groups: new Map() };
         if (result.error) return formatOutput(source, { [language]: { error: result.error } }, position);
         return formatOutput(source, result.data, position, expanded);
     }, [source, result, language, position, expanded]);

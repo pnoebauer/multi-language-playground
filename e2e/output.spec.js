@@ -160,3 +160,22 @@ test('a later exception is visible even before expansion', async ({ page, appURL
     await page.getByRole('button', { name: /2 outputs · error/ }).click();
     await expect(page.locator('.output-details .cm-run-error')).toContainText('ZeroDivisionError');
 });
+
+test('typing keeps the toolbar stable while the runner is busy and after an error', async ({ page, appURL }) => {
+    await page.setViewportSize({ width: 820, height: 500 });
+    await page.goto(appURL);
+    await edit(page, 'print(1); print(2)');
+    const expand = page.getByRole('button', { name: 'Expand all' });
+    await expect(expand).toBeEnabled();
+    const sync = page.getByRole('button', { name: /Sync scroll/ });
+    const initial = await sync.boundingBox();
+    const pending = new Promise(resolve => page.route('**/run', resolve));
+    await page.keyboard.press('Backspace');
+    const request = await pending;
+    await expect(expand).toBeEnabled();
+    await expect(page.locator('.output .cm-line')).toHaveText('PY 1 · 2');
+    await request.continue();
+    await expect(expand).toBeDisabled();
+    await expect(page.locator('.output .cm-line')).toContainText('SyntaxError');
+    expect(await sync.boundingBox()).toEqual(initial);
+});

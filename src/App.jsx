@@ -53,7 +53,7 @@ function App({ tab, session, native }) {
     const [expanded, setExpanded] = useState(new Set());
     const { text, groups } = useOutput(source, position, tab.language, expanded);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
-    const allOpen = expandable.every(line => expanded.has(line));
+    const allOpen = expandable.length > 0 && expandable.every(line => expanded.has(line));
     const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
     const sourceExtensions = useMemo(() => [
         ...base, linkedLine, disclosures(groups, expanded),
@@ -85,10 +85,10 @@ function App({ tab, session, native }) {
                         <option value="call">Call site</option>
                     </select>
                 </label>
-                {expandable.length > 0 && <button className="sync"
+                <button className="sync expand" disabled={!expandable.length}
                     onClick={() => setExpanded(new Set(allOpen ? [] : expandable))}>
                     {allOpen ? 'Collapse all' : 'Expand all'}
-                </button>}
+                </button>
                 <button className="sync" aria-pressed={synced} onClick={() => {
                     if (!synced) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
                     setSynced(!synced);
