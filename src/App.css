@@ -222,8 +222,17 @@ main .output .cm-line.linked-line.cm-run-error {
   border: none;
   cursor: pointer;
 }
-.output-summary::before { content: '▸'; }
-.output-summary[aria-expanded="true"]::before { content: '▾'; }
+.output-summary::before {
+  content: '';
+  display: inline-block;
+  inline-size: .4em;
+  block-size: .4em;
+  border-block-end: .1em solid;
+  border-inline-end: .1em solid;
+  transform: rotate(-45deg);
+  vertical-align: middle;
+}
+.output-summary[aria-expanded="true"]::before { transform: rotate(45deg); }
 .output-summary:hover { background: var(--border); }
 
 .output .cm-line, .output .output-details {
@@ -244,3 +253,5 @@ main .output .cm-line.linked-line.cm-run-error {
 
 .output [data-source] { cursor: pointer; }
 .output [data-source]:hover { text-decoration: underline; }
+
+.output [data-new-call] { box-shadow: inset 0 1px var(--border); }

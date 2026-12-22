@@ -239,3 +239,22 @@ for (const [lang, caller, producer] of [['Python', 12, 11], ['JavaScript', 23, 2
         });
     }
 }
+
+for (const [language, definition, call] of [
+    ['Python', 'def greet():\n    for name in ["Ada", "Lin"]:\n        print(name)', 'greet()'],
+    ['JavaScript', 'function greet() {\n    for (const name of ["Ada","Lin"])\n        console.log(name);\n}', 'greet();'],
+]) {
+    test(language + ' groups consecutive iterations by caller', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        const first = definition.split('\n').length + 2;
+        await edit(page, ['# [' + language + ']', definition, call, '6 * 7', '', call].join('\n'));
+        await page.getByRole('button', { name: 'Expand all' }).click();
+        await expect(page.locator('.output .output-details > div')).toHaveText(['Lin', 'Ada', 'Lin']);
+        const labels = page.locator('.output [data-reference]');
+        await expect(labels).toHaveCount(2);
+        await expect(labels.first()).toHaveAttribute('data-reference', 'call L' + first);
+        await expect(labels.last()).toHaveAttribute('data-reference', 'call L' + (first + 3));
+        await labels.last().click();
+        await expect(page.locator('.source .cm-activeLine')).toHaveText(definition.split('\n')[2].trim());
+    });
+}
