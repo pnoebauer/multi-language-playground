@@ -187,43 +187,57 @@ main .output .cm-line.linked-line.cm-run-error {
   width: 0;
 }
 
-.sync {
-  background: var(--workspace);
-  color: var(--muted);
-  font: inherit;
+.sync, .output-actions {
+  display: flex;
+  align-items: center;
+}
+.sync { gap: .35em; cursor: pointer; }
+.sync input { accent-color: var(--focus); margin: 0; }
+
+.output-actions {
   border: thin solid var(--border);
   border-radius: .35em;
+  overflow: hidden;
+}
+.output-actions button {
+  background: var(--workspace);
+  color: var(--text);
+  font: inherit;
+  border: none;
   padding: .35em .65em;
   cursor: pointer;
 }
-
-.sync[aria-pressed="true"] {
-  color: var(--focus);
-  border-color: currentColor;
-}
+.output-actions button + button { border-inline-start: thin solid var(--border); }
+.output-actions button:enabled:hover { background: var(--border); }
+.output-actions button:disabled { color: var(--muted); cursor: default; }
+.output-actions button:focus-visible { outline-offset: -.2em; }
 
 .output-summary {
   color: var(--focus);
   background: transparent;
   font: inherit;
   padding: 0;
+  inline-size: 2ch;
+  margin-inline-start: -2ch;
   border: none;
-  margin-inline-end: 1ch;
+  cursor: pointer;
 }
-button.output-summary { cursor: pointer; }
-button.output-summary:hover { text-decoration: underline; }
-.output-summary::before { content: attr(data-label); }
-.output [data-origin]::after {
-  content: attr(data-origin);
-  color: var(--muted);
-  margin-inline-start: 1ch;
+.output-summary::before { content: '▸'; }
+.output-summary[aria-expanded="true"]::before { content: '▾'; }
+.output-summary:hover { background: var(--border); }
+
+.output .cm-line, .output .output-details {
+  padding-inline-start: .4em;
 }
 .output-details > div {
   white-space: pre;
   padding-inline-start: 4ch;
   block-size: 1lh;
 }
-.output-details > div[data-origin=""]::after { content: none; }
 
-.expand { min-inline-size: 12ch; }
-.expand:disabled { opacity: .55; cursor: default; }
+.output [data-reference]::after {
+  content: attr(data-reference);
+  color: var(--muted);
+  font-size: .8em;
+  margin-inline-start: 1.5ch;
+}

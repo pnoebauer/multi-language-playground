@@ -103,7 +103,7 @@ for (const synced of [true, false]) {
     test('loop outputs stay aligned through expansion with sync ' + synced, async ({ page, appURL }) => {
         await page.goto(appURL);
         await page.setViewportSize({ width: 1100, height: 440 });
-        if (!synced) await page.getByRole('button', { name: /Sync scroll/ }).click();
+        if (!synced) await page.getByRole('checkbox', { name: 'Sync scrolling' }).click();
         await edit(page, '\n'.repeat(60) + `for i in range(3):
     print(i)
 # [JavaScript]
@@ -135,12 +135,12 @@ test('wrapper output identifies each print in execution order', async ({ page, a
     await page.getByRole('combobox').selectOption('call');
     await page.getByRole('button', { name: 'Expand all' }).click();
     for (const [index, lines] of [[0, [4, 11, 6]], [1, [17, 22, 19]]]) {
-        const header = page.locator('.output-summary').nth(index);
-        await expect(header).toHaveAttribute('data-origin', 'printed on line ' + lines[0]);
+        const header = page.locator('.output .cm-line:has(.output-summary)').nth(index);
+        await expect(header).toHaveAttribute('title', 'printed on line ' + lines[0]);
         const details = page.locator('.output .output-details').nth(index).locator('div');
         await expect(details).toHaveText(['hello', '******---']);
-        await expect(details.first()).toHaveAttribute('data-origin', 'printed on line ' + lines[1]);
-        await expect(details.last()).toHaveAttribute('data-origin', 'printed on line ' + lines[2]);
+        await expect(details.first()).toHaveAttribute('title', 'printed on line ' + lines[1]);
+        await expect(details.last()).toHaveAttribute('title', 'printed on line ' + lines[2]);
     }
 });
 
@@ -168,7 +168,7 @@ test('typing keeps the toolbar stable while the runner is busy and after an erro
     await edit(page, 'print(1); print(2)');
     const expand = page.getByRole('button', { name: 'Expand all' });
     await expect(expand).toBeEnabled();
-    const sync = page.getByRole('button', { name: /Sync scroll/ });
+    const sync = page.getByRole('checkbox', { name: 'Sync scrolling' });
     const initial = await sync.boundingBox();
     const pending = new Promise(resolve => page.route('**/run', resolve, { times: 1 }));
     await page.keyboard.press('Backspace');
@@ -201,3 +201,25 @@ for (const [lang, code, error] of [
     });
 }
 
+test('a new line keeps expanded results visible throughout the run', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, 'print(1); print(2)\n6*7');
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    const collapse = page.getByRole('button', { name: 'Collapse all' });
+    const details = page.locator('.output .output-details');
+    await expect(details).toHaveText('2');
+    await page.locator('.source .cm-line').last().click();
+    await page.keyboard.press('End');
+    const initial = await collapse.boundingBox();
+    const pending = new Promise(resolve => page.route('**/run', resolve, { times: 1 }));
+    await page.keyboard.press('Enter');
+    const request = await pending;
+    await expect(collapse).toBeEnabled();
+    await expect(details).toHaveText('2');
+    expect(await collapse.boundingBox()).toEqual(initial);
+    await request.continue();
+    await page.keyboard.press('ArrowUp');
+    await expect(details).toHaveText('2');
+    await collapse.click();
+    await expect(details).toHaveCount(0);
+});

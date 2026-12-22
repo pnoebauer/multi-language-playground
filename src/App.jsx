@@ -62,7 +62,6 @@ function App({ tab, session, native }) {
     const [expanded, setExpanded] = useState(new Set());
     const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
-    const allOpen = expandable.length > 0 && expandable.every(line => expanded.has(line));
     const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
     const sourceExtensions = useMemo(() => [
         ...base, linkedLine, disclosures(groups, expanded),
@@ -94,16 +93,17 @@ function App({ tab, session, native }) {
                         <option value="call">Call site</option>
                     </select>
                 </label>
-                <button className="sync expand" disabled={!expandable.length}
-                    onClick={() => setExpanded(new Set(allOpen ? [] : expandable))}>
-                    {allOpen ? 'Collapse all' : 'Expand all'}
-                </button>
-                <button className="sync" aria-pressed={synced} onClick={() => {
-                    if (!synced) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
-                    setSynced(!synced);
-                }}>
-                    Sync scroll {synced ? 'on' : 'off'}
-                </button>
+                <div className="output-actions" role="group" aria-label="Grouped results">
+                    <button disabled={!expandable.length} onClick={() => setExpanded(new Set(expandable))}>Expand all</button>
+                    <button disabled={!expandable.length} onClick={() => setExpanded(new Set())}>Collapse all</button>
+                </div>
+                <label className="sync">
+                    <input type="checkbox" checked={synced} onChange={event => {
+                        if (event.target.checked) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
+                        setSynced(event.target.checked);
+                    }} />
+                    Sync scrolling
+                </label>
             </header>
 
             <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}

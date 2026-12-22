@@ -2,7 +2,7 @@ import { errorPattern } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
 function originLabel(group, part, line) {
-    if (part.continuation) return '↳';
+    if (part.continuation) return 'Continuation of previous output';
     if (!part.origin || part.origin === line) return '';
     return (group.position === 'call' ? 'printed on line ' : 'called on line ') + part.origin;
 }
@@ -15,22 +15,15 @@ class Summary extends WidgetType {
 
     toDOM() {
         const { count, parts } = this.group;
-        const multiple = parts.length > 1;
-        const node = document.createElement(multiple ? 'button' : 'span');
+        const node = document.createElement('button');
         node.className = 'output-summary';
-        const origin = originLabel(this.group, parts[0], this.line);
-        if (multiple) {
-            const label = count > 1 ? count + ' outputs' : parts.length + ' lines';
-            node.dataset.label = (this.open ? '▾ ' : '▸ ') + label;
-            if (parts.some(part => errorPattern.test(part.value))) {
-                node.classList.add('cm-run-error');
-                node.dataset.label += ' · error';
-            }
-            node.setAttribute('aria-label', node.dataset.label.slice(2) + ' on line ' + this.line);
-            node.setAttribute('aria-expanded', this.open);
-            node.onclick = () => this.toggle(this.line);
-        }
-        if (origin && (!multiple || this.open)) node.dataset.origin = origin;
+        const label = count > 1 ? count + ' outputs' : parts.length + ' lines';
+        const error = parts.some(part => errorPattern.test(part.value));
+        if (error) node.classList.add('cm-run-error');
+        node.title = (this.open ? 'Collapse ' : 'Expand ') + label + (error ? ' · error' : '');
+        node.setAttribute('aria-label', node.title + ' on line ' + this.line);
+        node.setAttribute('aria-expanded', this.open);
+        node.onclick = () => this.toggle(this.line);
         return node;
     }
 }
@@ -51,7 +44,8 @@ class Details extends WidgetType {
         } else {
             for (const part of parts.slice(1)) {
                 const row = document.createElement('div');
-                row.dataset.origin = originLabel(this.group, part, this.line);
+                row.title = originLabel(this.group, part, this.line);
+                if (row.title && !part.continuation) row.dataset.reference = row.title;
                 if (errorPattern.test(part.value)) row.className = 'cm-run-error';
                 row.textContent = part.value;
                 block.append(row);
@@ -68,9 +62,16 @@ export function disclosures(groups, expanded, toggle) {
             if (line > doc.lines) continue;
             const { from, to } = doc.line(line);
             const open = expanded.has(line) && group.parts.length > 1;
-            if (toggle) {
+            if (toggle && (open || group.parts.length === 1)) {
+                const title = originLabel(group, group.parts[0], line);
+                if (title) {
+                    const attributes = open ? { title, 'data-reference': title } : { title };
+                    marks.push(Decoration.line({ attributes }).range(from));
+                }
+            }
+            if (toggle && group.parts.length > 1 && to - from >= 4) {
                 const widget = new Summary(group, line, open, toggle);
-                marks.push(Decoration.widget({ widget, side: -1 }).range(from));
+                marks.push(Decoration.widget({ widget, side: 1 }).range(from + 4));
             }
             if (open) {
                 const widget = new Details(group, line, !toggle);

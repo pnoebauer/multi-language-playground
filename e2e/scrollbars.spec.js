@@ -99,7 +99,7 @@ test('resizing after scrolling to the end keeps mixed results aligned', async ({
 test('sync hides only the source vertical bar and restores alignment', async ({ page }) => {
     await edit(page, '# [Python]' + '\n'.repeat(90) + '6*7');
     await expect(page.locator('.output .cm-line').last()).toHaveText('PY 42');
-    const button = page.getByRole('button', { name: /Sync scroll/ });
+    const button = page.getByRole('checkbox', { name: 'Sync scrolling' });
     const left = page.locator('.source .cm-scroller');
     const right = page.locator('.output .cm-scroller');
     const gutter = pane => pane.evaluate(el => el.offsetWidth - el.clientWidth);
