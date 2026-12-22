@@ -41,8 +41,10 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.contentView = web
         window.center()
         window.setFrameAutosaveName("Playground")
-        window.makeKeyAndOrderFront(nil)
-        app.activate(ignoringOtherApps: true)
+        if testFolder == nil {
+            window.makeKeyAndOrderFront(nil)
+            app.activate(ignoringOtherApps: true)
+        }
         web.navigationDelegate = self
         web.configuration.userContentController.add(self, name: "workspace")
 
@@ -92,5 +94,5 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
 let delegate = Playground()
 app.delegate = delegate
-app.setActivationPolicy(.regular)
+app.setActivationPolicy(delegate.testFolder == nil ? .regular : .accessory)
 app.run()
