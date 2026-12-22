@@ -252,9 +252,40 @@ for (const [language, definition, call] of [
         await expect(page.locator('.output .output-details > div')).toHaveText(['Lin', 'Ada', 'Lin']);
         const labels = page.locator('.output [data-reference]');
         await expect(labels).toHaveCount(2);
-        await expect(labels.first()).toHaveAttribute('data-reference', 'call L' + first);
-        await expect(labels.last()).toHaveAttribute('data-reference', 'call L' + (first + 3));
+        await expect(labels.first()).toHaveAttribute('data-reference', 'Called from line ' + first);
+        await expect(labels.last()).toHaveAttribute('data-reference', 'Called from line ' + (first + 3));
         await labels.last().click();
         await expect(page.locator('.source .cm-activeLine')).toHaveText(definition.split('\n')[2].trim());
+    });
+}
+
+for (const sync of [true, false]) {
+    test('unequal caller groups keep the last label and following rows aligned, sync ' + sync, async ({ page, appURL }) => {
+        await page.goto(appURL);
+        if (!sync) await page.getByRole('checkbox').uncheck();
+        await edit(page, `def show(n):
+    for i in range(n):
+        print(i)
+show(2)
+show(3)
+show(1)
+6*7`);
+        await page.getByRole('button', { name: 'Expand all' }).click();
+        const refs = page.locator('.output [data-reference]');
+        await expect(refs).toHaveCount(3);
+        await expect(refs.last()).toHaveAttribute('data-reference', 'Called from line 6');
+        const values = page.locator('.output [data-source]');
+        await expect(values).toHaveText(['0','1','0','1','2','0','42']);
+        const boxes = await values.evaluateAll(nodes => nodes.map(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getBoundingClientRect().toJSON();
+        }));
+        for (const box of boxes) expect(box.x).toBeCloseTo(boxes[0].x, 1);
+        const step = boxes[1].y - boxes[0].y;
+        for (const index of [2, 5]) expect(boxes[index].y - boxes[index-1].y).toBeCloseTo(step * 1.5, 1);
+        const source = page.locator('.source .cm-line').last();
+        const result = page.locator('.output .cm-line').last();
+        await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
     });
 }

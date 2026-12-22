@@ -217,8 +217,7 @@ main .output .cm-line.linked-line.cm-run-error {
   background: transparent;
   font: inherit;
   padding: 0;
-  inline-size: 2ch;
-  margin-inline-start: -2ch;
+  inline-size: var(--arrow);
   border: none;
   cursor: pointer;
 }
@@ -235,23 +234,60 @@ main .output .cm-line.linked-line.cm-run-error {
 .output-summary[aria-expanded="true"]::before { transform: rotate(45deg); }
 .output-summary:hover { background: var(--border); }
 
+.output {
+  --arrow: 3.5ch;
+  --language: 4ch;
+}
+
 .output .cm-line, .output .output-details {
   padding-inline-start: .4em;
 }
-.output-details > div {
-  white-space: pre;
-  padding-inline-start: 4ch;
-  block-size: 1lh;
+
+.output .result-label {
+  display: inline-block;
+  inline-size: var(--language);
+  transform: scale(.82);
+  transform-origin: left center;
+  font-weight: 600;
 }
 
+.output .cm-line:not(:has(.output-summary)) .result-label {
+  margin-inline-start: var(--arrow);
+}
+
+.output-details > div {
+  white-space: pre;
+  block-size: 1lh;
+}
+.output .output-details > div {
+  padding-inline-start: calc(var(--arrow) + var(--language));
+}
+
+.output-details > .new-call { margin-block-start: .5lh; }
+
+.output [data-reference] {
+  position: relative;
+  padding-inline-end: 19ch;
+}
+.output [data-reference]::before,
+.output [data-reference]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 1ch;
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--rows) * 1lh);
+  pointer-events: none;
+}
+.output [data-reference]::before { border-inline-end: thin solid var(--muted); }
 .output [data-reference]::after {
   content: attr(data-reference);
+  padding-inline-end: 1ch;
   color: var(--muted);
-  font-size: .8em;
-  margin-inline-start: 1.5ch;
+  transform: scale(.85);
+  transform-origin: right center;
 }
 
 .output [data-source] { cursor: pointer; }
 .output [data-source]:hover { text-decoration: underline; }
-
-.output [data-new-call] { box-shadow: inset 0 1px var(--border); }

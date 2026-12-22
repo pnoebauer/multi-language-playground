@@ -7,8 +7,14 @@ function originLabel(group, part, line) {
     return (group.position === 'call' ? 'printed on line ' : 'called on line ') + part.origin;
 }
 
-function reference(group, part) {
-    return (group.position === 'call' ? 'source ' : 'call ') + 'L' + part.origin;
+function reference(group, index, line) {
+    const { parts, position } = group;
+    const { origin } = parts[index];
+    if (!origin || origin === line || origin === parts[index - 1]?.origin) return {};
+    let end = index + 1;
+    while (parts[end]?.origin === origin) end++;
+    const label = position === 'call' ? 'Source line ' : 'Called from line ';
+    return { 'data-reference': label + origin, style: '--rows: ' + (end - index) };
 }
 
 class Summary extends WidgetType {
@@ -42,24 +48,23 @@ class Details extends WidgetType {
         const block = document.createElement('div');
         block.className = 'output-details';
         const { parts } = this.group;
-        if (this.spacer) {
-            block.setAttribute('aria-hidden', 'true');
-            block.style.blockSize = (parts.length - 1) + 'lh';
-        } else {
-            let previous = parts[0].origin;
-            for (const part of parts.slice(1)) {
-                const row = document.createElement('div');
+        if (this.spacer) block.setAttribute('aria-hidden', 'true');
+        for (let i = 1; i < parts.length; i++) {
+            const part = parts[i];
+            const row = document.createElement('div');
+            if (this.group.position === 'line' && part.origin !== parts[i - 1].origin) {
+                row.classList.add('new-call');
+            }
+            if (!this.spacer) {
                 row.dataset.source = part.source;
                 row.title = originLabel(this.group, part, this.line);
-                if (part.origin !== previous && row.title && !part.continuation) {
-                    row.dataset.reference = reference(this.group, part);
-                    if (this.group.position === 'line') row.dataset.newCall = '';
+                for (const [name, value] of Object.entries(reference(this.group, i, this.line))) {
+                    row.setAttribute(name, value);
                 }
-                previous = part.origin;
-                if (errorPattern.test(part.value)) row.className = 'cm-run-error';
+                if (errorPattern.test(part.value)) row.classList.add('cm-run-error');
                 row.textContent = part.value;
-                block.append(row);
             }
+            block.append(row);
         }
         return block;
     }
@@ -88,13 +93,13 @@ export function disclosures(groups, expanded, toggle) {
             if (toggle && (open || group.parts.length === 1)) {
                 const title = originLabel(group, group.parts[0], line);
                 if (title) {
-                    const attributes = open ? { title, 'data-reference': reference(group, group.parts[0]) } : { title };
+                    const attributes = { title, ...reference(group, 0, line) };
                     marks.push(Decoration.line({ attributes }).range(from));
                 }
             }
             if (toggle && group.parts.length > 1 && to - from >= 4) {
                 const widget = new Summary(group, line, open, toggle);
-                marks.push(Decoration.widget({ widget, side: 1 }).range(from + 4));
+                marks.push(Decoration.widget({ widget, side: -1 }).range(from));
             }
             if (open) {
                 const widget = new Details(group, line, !toggle);
