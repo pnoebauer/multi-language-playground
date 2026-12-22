@@ -31,18 +31,24 @@ const capturedConsole = Object.fromEntries(
 
 function showExpressions(code, offset) {
   const ast = acorn.parse(code, { ecmaVersion: 'latest', locations: true });
-  let out = code;
+  const strict = ast.body.some(node => node.directive === 'use strict');
+  const chunks = [];
+  let cursor = 0;
 
-  for (const node of [...ast.body].reverse()) {
+  for (const node of ast.body) {
     if (node.type !== 'ExpressionStatement') continue;
+    if (strict && node.directive) continue;
     const callee = node.expression?.callee;
     if (callee?.type === 'MemberExpression' && callee.object?.name === 'console') continue;
 
     const line = node.loc.start.line + offset;
     const expr = code.slice(node.start, node.end).replace(/;\s*$/, '');
-    out = `${out.slice(0, node.start)}${recorder}(${line}, (${expr}), ${node.expression.type === 'CallExpression'});${out.slice(node.end)}`;
+    chunks.push(code.slice(cursor, node.start),
+      `${recorder}(${line}, (${expr}), ${node.expression.type === 'CallExpression'});`);
+    cursor = node.end;
   }
-  return out;
+  chunks.push(code.slice(cursor));
+  return chunks.join('');
 }
 
 const context = vm.createContext({

@@ -62,3 +62,8 @@ for (const [language, code] of [
         assert.deepEqual(execute(language, [{ start: 1, code }]), { 3: ['42'] });
     });
 }
+
+test('recording leaves JavaScript strict mode in force', () => {
+    const code = '"use strict";\nundeclaredValue = 7;';
+    assert.match(execute('javascript', [{ start: 1, code }])[2][0], /^ReferenceError:/);
+});
