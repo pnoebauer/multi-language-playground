@@ -1,3 +1,4 @@
+import { goToDefinition } from './definition.js';
 import { indentGuides } from './indentGuides.js';
 import { suggest, signatureHelp } from './completions.js';
 import { acceptCompletion, autocompletion } from '@codemirror/autocomplete';
@@ -85,6 +86,7 @@ export const sectionKeys = keymap.of([
 export const editorExtensions = initial => [
     initial ? new Language(data, new PlaygroundParser(initial)) : playgroundLanguage,
     indentGuides,
+    goToDefinition,
     python().support,
     javascript().support,
     signatureHelp,
