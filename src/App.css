@@ -182,3 +182,22 @@ main .output .cm-line.linked-line.cm-run-error {
 }
 .tabs button:hover, .tabs .current button { color: var(--text); }
 .tabs button:hover { background: var(--border); }
+
+.source.synced .cm-scroller::-webkit-scrollbar:vertical {
+  width: 0;
+}
+
+.sync {
+  background: var(--workspace);
+  color: var(--muted);
+  font: inherit;
+  border: thin solid var(--border);
+  border-radius: .35em;
+  padding: .35em .65em;
+  cursor: pointer;
+}
+
+.sync[aria-pressed="true"] {
+  color: var(--focus);
+  border-color: currentColor;
+}

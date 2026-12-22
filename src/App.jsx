@@ -33,7 +33,7 @@ function App({ tab, session, native }) {
         }
     }
 
-    const mirrored = useRef(new WeakMap());
+    const [synced, setSynced] = useState(true);
 
     function syncScroll({ target }) {
         const left = editor.current?.view?.scrollDOM;
@@ -42,12 +42,9 @@ function App({ tab, session, native }) {
         if (!other) return;
         if (target === left) native?.postMessage({ action: 'scroll', id: tab.id, top: left.scrollTop });
 
-        // A scroll we just copied can arrive after the user moves the other pane.
-        const copied = mirrored.current.get(target);
-        mirrored.current.delete(target);
-        if (target.scrollTop === copied || target.scrollTop === other.scrollTop) return;
+        if (!synced || target.scrollTop === other.scrollTop) return;
         other.scrollTop = target.scrollTop;
-        mirrored.current.set(other, other.scrollTop);
+        if (other.scrollTop !== target.scrollTop) target.scrollTop = other.scrollTop;
     }
 
     const [source, setSource] = useState(tab.text);
@@ -73,6 +70,12 @@ function App({ tab, session, native }) {
                         <option value="call">Call site</option>
                     </select>
                 </label>
+                <button className="sync" aria-pressed={synced} onClick={() => {
+                    if (!synced) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
+                    setSynced(!synced);
+                }}>
+                    Sync scroll {synced ? 'on' : 'off'}
+                </button>
             </header>
 
             <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}
@@ -82,7 +85,7 @@ function App({ tab, session, native }) {
                     basicSetup={{ foldGutter: false, codeFolding: false, tabSize: 4, autocompletion: false }}
                     value={source}
                     ref={editor}
-                    className="source"
+                    className={synced ? 'source synced' : 'source'}
                     height="100%"
                     theme="dark"
                     extensions={sourceExtensions}
