@@ -14,7 +14,11 @@ function reference(group, index, line) {
     let end = index + 1;
     while (parts[end]?.origin === origin) end++;
     const label = position === 'call' ? 'Source line ' : 'Called from line ';
-    return { 'data-reference': label + origin, style: '--rows: ' + (end - index) };
+    const width = parts.slice(index, end).reduce((max, part) => Math.max(max, part.value.length), 0);
+    return {
+        'data-reference': label + origin,
+        style: `--rows: ${end - index}; --value-width: ${width}ch`,
+    };
 }
 
 class Summary extends WidgetType {

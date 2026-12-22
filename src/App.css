@@ -270,31 +270,24 @@ main .output .cm-line.linked-line.cm-run-error {
 
 .output [data-reference] {
   position: relative;
-  padding-inline-end: 19ch;
+  --guide: calc(var(--value-inset) + var(--value-width) + 1ch);
 }
-.output [data-reference]::before,
-.output [data-reference]::after {
-  content: '';
+.output .cm-line[data-reference] {
+  --guide: calc(var(--line-inset) + var(--value-inset) + var(--value-width) + 1ch);
+}
+.output [data-reference]::before {
+  content: attr(data-reference);
   position: absolute;
   inset-block-start: 0;
+  inset-inline-start: var(--guide);
   display: flex;
   align-items: center;
   block-size: calc(var(--rows) * 1lh);
-  pointer-events: none;
-}
-.output [data-reference]::before {
-  inset-inline-start: calc(var(--value-inset) - 1ch);
-  border-inline-start: thin solid var(--muted);
-}
-.output .cm-line[data-reference]::before {
-  margin-inline-start: var(--line-inset);
-}
-.output [data-reference]::after {
-  content: attr(data-reference);
-  inset-inline-end: 1ch;
+  border-inline-start: thin solid;
+  padding-inline: 1ch;
+  white-space: nowrap;
   color: var(--muted);
-  transform: scale(.85);
-  transform-origin: right center;
+  pointer-events: none;
 }
 
 .output [data-source] { cursor: pointer; }
