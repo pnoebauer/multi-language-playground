@@ -44,7 +44,7 @@ class ShowExpressions(ast.NodeTransformer):
         }
 
     def visit_Expr(self, node):
-        if node in self.docstrings:
+        if node in self.docstrings or isinstance(node.value, (ast.Yield, ast.YieldFrom)):
             return self.generic_visit(node)
 
         if isinstance(node.value, ast.Call):

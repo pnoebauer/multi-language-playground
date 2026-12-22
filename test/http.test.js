@@ -91,3 +91,126 @@ t()`);
         });
     }
 }
+
+async function comparePrograms(py, js, expected) {
+    const result = await run('# [Python]\n' + py + '\n# [JavaScript]\n' + js);
+    for (const [language, output] of Object.entries(result)) {
+        assert.ok(!output.error, output.error);
+        const events = JSON.parse(output.stdout).events;
+        assert.deepEqual(events.map(event => event.text), expected, language);
+    }
+}
+
+test('inherited methods, decorators and curried closures retain independent state', async () => {
+    await comparePrograms(`def traced(fn):
+    def wrapped(self, x):
+        print("enter", x)
+        return fn(self, x)
+    return wrapped
+
+def scale(a):
+    return lambda b: a * b
+
+class Base:
+    def apply(self, x):
+        return scale(3)(x)
+
+class Child(Base):
+    @traced
+    def apply(self, x):
+        return super().apply(x) + 1
+
+item = Child()
+item.apply(4)
+item.apply(-2)`,
+    `const traced = fn => function(x) {
+    console.log("enter", x);
+    return fn.call(this, x);
+};
+const scale = a => b => a * b;
+class Base {
+    apply(x) { return scale(3)(x); }
+}
+class Child extends Base {
+    apply(x) { return super.apply(x) + 1; }
+}
+const item = new Child();
+const apply = traced(item.apply).bind(item);
+apply(4);
+apply(-2);`, ['enter 4', '13', 'enter -2', '-5']);
+});
+
+test('breadth-first search visits cycles, duplicate edges and disconnected vertices once', async () => {
+    await comparePrograms(`from collections import deque
+graph = {0:[2,1,2], 1:[3], 2:[0,3], 3:[3], 4:[]}
+def bfs(start):
+    queue, seen = deque([start]), {start}
+    while queue:
+        v = queue.popleft()
+        print(v)
+        for w in graph[v]:
+            if w not in seen:
+                seen.add(w)
+                queue.append(w)
+bfs(0)
+bfs(4)`,
+    `const graph = new Map([[0,[2,1,2]], [1,[3]], [2,[0,3]], [3,[3]], [4,[]]]);
+function bfs(start) {
+    const queue = [start], seen = new Set(queue);
+    for (const v of queue) {
+        console.log(v);
+        for (const w of graph.get(v)) if (!seen.has(w)) {
+            seen.add(w);
+            queue.push(w);
+        }
+    }
+}
+bfs(0);
+bfs(4);`, ['0', '2', '1', '3', '4']);
+});
+
+test('recursive generator traverses a binary tree with empty branches', async () => {
+    await comparePrograms(`def walk(tree):
+    if tree:
+        left, value, right = tree
+        yield from walk(left)
+        yield value
+        yield from walk(right)
+tree = ((None, 1, None), 2, ((None, 3, None), 4, None))
+for value in walk(tree): print(value)`,
+    `function* walk(tree) {
+    if (tree) {
+        const [left, value, right] = tree;
+        yield* walk(left);
+        yield value;
+        yield* walk(right);
+    }
+}
+const tree = [[null,1,null],2,[[null,3,null],4,null]];
+for (const value of walk(tree)) console.log(value);`, ['1','2','3','4']);
+});
+
+test('sorting and binary search agree on 10000 signed values with duplicate keys', async () => {
+    const input = Array.from({ length: 10000 }, (_, i) => i * 37 % 997 - 500);
+    const expected = [-501, -20, 0, 490, 497].map(key => String(input.filter(x => x < key).length));
+    await comparePrograms(`from bisect import bisect_left
+items = sorted(i * 37 % 997 - 500 for i in range(10000))
+for key in [-501, -20, 0, 490, 497]:
+    print(bisect_left(items, key))`,
+    `const items = Array.from({length:10000}, (_, i) => i * 37 % 997 - 500).sort((a,b) => a-b);
+for (const key of [-501,-20,0,490,497]) {
+    let lo = 0, hi = items.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (items[mid] < key) lo = mid + 1;
+        else hi = mid;
+    }
+    console.log(lo);
+}`, expected);
+});
+
+test('a thousand iterations preserve every event and its order', async () => {
+    await comparePrograms('for i in range(1000): print(i * i)',
+        'for (let i = 0; i < 1000; i++) console.log(i * i);',
+        Array.from({ length: 1000 }, (_, i) => String(i * i)));
+});
