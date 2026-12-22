@@ -27,7 +27,7 @@ for (const mode of ['line', 'call']) {
                 const length = page.locator('.output [data-source="' + line + '"]');
                 await expect(length).toHaveText(String(nodes.length));
                 if (mode === 'line') {
-                    const ref = page.locator('[data-reference="Called from line ' + line + '"]');
+                    const ref = page.locator('[data-reference="Code line ' + producer + ' · Call line ' + line + '"]');
                     await expect(ref).toHaveCount(1);
                     const height = await ref.evaluate(el => {
                         const guide = getComputedStyle(el, '::before');

@@ -137,11 +137,11 @@ test('wrapper output identifies each print in execution order', async ({ page, a
     await page.getByRole('button', { name: 'Expand all' }).click();
     for (const [index, lines] of [[0, [4, 11, 6]], [1, [17, 22, 19]]]) {
         const header = page.locator('.output .cm-line:has(.output-summary)').nth(index);
-        await expect(header).toHaveAttribute('title', 'printed on line ' + lines[0]);
+        await expect(header).toHaveAttribute('title', 'Code line ' + lines[0] + ' · Call line ' + (index ? 23 : 12));
         const details = page.locator('.output .output-details').nth(index).locator('div');
         await expect(details).toHaveText(['hello', '******---']);
-        await expect(details.first()).toHaveAttribute('title', 'printed on line ' + lines[1]);
-        await expect(details.last()).toHaveAttribute('title', 'printed on line ' + lines[2]);
+        await expect(details.first()).toHaveAttribute('title', 'Code line ' + lines[1] + ' · Call line ' + (index ? 23 : 12));
+        await expect(details.last()).toHaveAttribute('title', 'Code line ' + lines[2] + ' · Call line ' + (index ? 23 : 12));
     }
 });
 
@@ -252,10 +252,10 @@ for (const [language, definition, call] of [
         await edit(page, ['# [' + language + ']', definition, call, '6 * 7', '', call].join('\n'));
         await page.getByRole('button', { name: 'Expand all' }).click();
         await expect(page.locator('.output .output-details > div')).toHaveText(['Lin', 'Ada', 'Lin']);
-        const labels = page.locator('.output [data-reference]');
+        const labels = page.locator('.output [data-reference*="Call line"]');
         await expect(labels).toHaveCount(2);
-        await expect(labels.first()).toHaveAttribute('data-reference', 'Called from line ' + first);
-        await expect(labels.last()).toHaveAttribute('data-reference', 'Called from line ' + (first + 3));
+        await expect(labels.first()).toHaveAttribute('data-reference', 'Code line 4 · Call line ' + first);
+        await expect(labels.last()).toHaveAttribute('data-reference', 'Code line 4 · Call line ' + (first + 3));
         await labels.last().click();
         await expect(page.locator('.source .cm-activeLine')).toHaveText(definition.split('\n')[2].trim());
     });
@@ -273,9 +273,9 @@ show(3)
 show(1)
 6*7`);
         await page.getByRole('button', { name: 'Expand all' }).click();
-        const refs = page.locator('.output [data-reference]');
+        const refs = page.locator('.output [data-reference*="Call line"]');
         await expect(refs).toHaveCount(3);
-        await expect(refs.last()).toHaveAttribute('data-reference', 'Called from line 6');
+        await expect(refs.last()).toHaveAttribute('data-reference', 'Code line 3 · Call line 6');
         const values = page.locator('.output [data-source]');
         await expect(values).toHaveText(['0','1','0','1','2','0','42']);
         const boxes = await page.evaluate(() => Array.from(document.querySelectorAll('.output [data-source]'), node => {
@@ -318,6 +318,31 @@ for (const [language, loop] of [
 }
 
 for (const mode of ['line', 'call']) {
+    test('direct loops show one line indicator per expanded group in ' + mode + ' mode', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await page.getByRole('combobox').selectOption(mode);
+        await edit(page, `# [Python]
+for i in range(3):
+    print(i)
+
+# [JavaScript]
+for (let i = 1; i < 10; i++) {
+    console.log(i);
+}`);
+        await page.getByRole('button', { name: 'Expand all' }).click();
+        for (const [line, count] of [[3, 3], [7, 9]]) {
+            const indicator = page.locator(`[data-reference="Code line ${line}"]`);
+            await expect(indicator).toHaveCount(1);
+            const rows = await indicator.evaluate(node => {
+                const guide = getComputedStyle(node, '::before');
+                return parseFloat(guide.height) / parseFloat(guide.lineHeight);
+            });
+            expect(rows).toBeCloseTo(count);
+        }
+    });
+}
+
+for (const mode of ['line', 'call']) {
     for (const language of ['Python', 'JavaScript']) {
         test(language + ' keeps the clicked iteration highlighted in ' + mode, async ({ page, appURL }) => {
             const python = language === 'Python';
@@ -340,4 +365,36 @@ for (const mode of ['line', 'call']) {
             await expect(selected).toHaveCount(0);
         });
     }
+}
+
+const separatedCalls = `# [Python]
+def greet(name):
+    print("Hi", name)
+
+6 * 7
+greet("Ada")
+
+# [JavaScript]
+function greet(name) {
+    console.log("Hi", name);
+}
+
+6 * 7
+greet("Lin");`;
+
+for (const mode of ['line', 'call']) {
+    test('single results identify their code and align in ' + mode, async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, separatedCalls);
+        await page.getByRole('combobox').selectOption(mode);
+        const rows = page.locator('.output [data-reference]');
+        await expect(rows).toHaveCount(4);
+        for (const [code, call, value] of [[3, 6, 'Hi Ada'], [5, 5, '42'], [10, 14, 'Hi Lin'], [13, 13, '42']]) {
+            const label = code === call ? 'Code line ' + code : 'Code line ' + code + ' · Call line ' + call;
+            const result = page.locator(`.output [data-reference="${label}"]`);
+            await expect(result).toContainText(value);
+            const source = page.locator('.source .cm-line').nth((mode === 'line' ? code : call) - 1);
+            await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
+        }
+    });
 }

@@ -270,10 +270,10 @@ main .output .linked-line.cm-run-error {
 
 .output [data-reference] {
   position: relative;
-  --guide: calc(var(--value-inset) + var(--value-width) + 1ch);
+  --guide: calc(var(--value-inset) + var(--value-width) + 1.5ch);
 }
 .output .cm-line[data-reference] {
-  --guide: calc(var(--line-inset) + var(--value-inset) + var(--value-width) + 1ch);
+  --guide: calc(var(--line-inset) + var(--value-inset) + var(--value-width) + 1.5ch);
 }
 .output [data-reference]::before {
   content: attr(data-reference);
