@@ -1,3 +1,4 @@
+import { formatShortcut } from './format.js';
 import { lintCommands } from './lint.js';
 import { goToDefinition } from './definition.js';
 import { indentGuides } from './indentGuides.js';
@@ -87,6 +88,7 @@ export const sectionKeys = keymap.of([
 export const editorExtensions = initial => [
     initial ? new Language(data, new PlaygroundParser(initial)) : playgroundLanguage,
     lintCommands,
+    formatShortcut(initial),
     indentGuides,
     goToDefinition,
     python().support,

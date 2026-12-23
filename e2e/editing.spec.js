@@ -137,3 +137,22 @@ test('lint checks both languages on demand and clears stale diagnostics', async 
     await page.keyboard.press('ControlOrMeta+Alt+f');
     await expect(panel).toContainText('No diagnostics');
 });
+
+test('Option Shift F formats mixed sections as one undoable edit', async ({ page }) => {
+    const original = 'def double(x):\n  return x*2\n\n# [JavaScript]\nconst n=3+4\n# [Python]\ndouble( 2 )';
+    await edit(page, original);
+    const lines = page.locator('.source .cm-line');
+    await page.keyboard.press('Alt+Shift+KeyF');
+    await expect(lines).toHaveText(['def double(x):', /^ {4}return x \* 2$/, '', '# [JavaScript]', 'const n = 3 + 4;', '# [Python]', 'double(2)']);
+    await page.keyboard.press('ControlOrMeta+z');
+    expect(await lines.allTextContents()).toEqual(original.split('\n'));
+});
+
+test('Option Shift F consumes the Mac Ï key even on invalid input', async ({ page }) => {
+    await edit(page, 'x = )');
+    await page.locator('.source .cm-content').dispatchEvent('keydown', {
+        key: 'Ï', code: 'KeyF', altKey: true, shiftKey: true, cancelable: true,
+    });
+    await expect(page.locator('.cm-panel-lint')).toContainText('Formatting failed');
+    await expect(page.locator('.source .cm-line')).toHaveText('x = )');
+});

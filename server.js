@@ -1,3 +1,4 @@
+import { formatDocument } from './intelligence/format.js';
 import { analyze } from './intelligence/index.js';
 import { splitMixedSource } from './src/sections.js';
 import process from 'node:process';
@@ -54,7 +55,7 @@ function sendJson(res, status, data) {
 }
 
 function handleRequest(req, res) {
-    if (req.method === 'POST' && ['/run', '/run/assist'].includes(req.url)) {
+    if (req.method === 'POST' && ['/run', '/run/assist', '/run/format'].includes(req.url)) {
         let body = '';
         req.setEncoding('utf8');
 
@@ -78,6 +79,13 @@ function handleRequest(req, res) {
                 return sendJson(res, 400, { error: 'Expected a source string.' });
             }
             const source = payload.source;
+            if (req.url === '/run/format') {
+                try {
+                    return sendJson(res, 200, { text: await formatDocument(source, payload.language) });
+                } catch (error) {
+                    return sendJson(res, 422, { error: error.message });
+                }
+            }
             if (req.url === '/run/assist') {
                 try {
                     return sendJson(res, 200, await analyze(source, payload.signature === true, payload.language));
