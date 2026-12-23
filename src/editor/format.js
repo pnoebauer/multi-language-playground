@@ -3,12 +3,12 @@ import { Prec, Text } from '@codemirror/state';
 import { isolateHistory } from '@codemirror/commands';
 import { openLintPanel, setDiagnostics } from '@codemirror/lint';
 
-async function formatDocument(view, language) {
+async function formatDocument(view, language, mixed) {
     const { doc, selection } = view.state;
     try {
         const response = await fetch('./run/format', {
             method: 'POST',
-            body: JSON.stringify({ source: doc.toString(), language }),
+            body: JSON.stringify({ source: doc.toString(), language, mixed }),
         });
         const { text, error } = await response.json();
         if (!response.ok) throw new Error(error);
@@ -31,11 +31,11 @@ async function formatDocument(view, language) {
     }
 }
 
-export const formatShortcut = language => Prec.highest(EditorView.domEventHandlers({
+export const formatShortcut = (language, mixed) => Prec.highest(EditorView.domEventHandlers({
     keydown(event, view) {
         if (event.code !== 'KeyF' || !event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey) return false;
         event.preventDefault();
-        if (!event.repeat) formatDocument(view, language);
+        if (!event.repeat) formatDocument(view, language, mixed);
         return true;
     },
 }));

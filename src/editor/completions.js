@@ -1,17 +1,18 @@
-import { javascriptLanguage } from '@codemirror/lang-javascript';
-import { syntaxTree } from '@codemirror/language';
+import { language, syntaxTree } from '@codemirror/language';
 import { ifNotIn } from '@codemirror/autocomplete';
 import { StateEffect, StateField } from '@codemirror/state';
 import { EditorView, showTooltip } from '@codemirror/view';
 
 async function assist(state, pos, signature, signal) {
     try {
+        const parser = state.facet(language)?.parser;
         const response = await fetch('./run/assist', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 source: state.sliceDoc(0, pos), signature,
-                language: javascriptLanguage.isActiveAt(state, 0) ? 'javascript' : 'python',
+                mixed: parser?.mixed,
+                language: parser?.initial ?? 'python',
             }),
             signal,
         });

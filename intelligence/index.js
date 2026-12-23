@@ -16,9 +16,9 @@ function python(source, signature) {
     });
 }
 
-export function analyze(text, signature, language) {
+export function analyze(text, signature, language, mixed = true) {
     const lines = text.split('\n').map(line => {
-        const header = sectionLanguage(line);
+        const header = mixed && sectionLanguage(line);
         if (header) language = header;
         return { language, code: header ? '' : line };
     });

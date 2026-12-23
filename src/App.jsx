@@ -62,10 +62,11 @@ function App({ tab, session, native }) {
     const [source, setSource] = useState(tab.text);
     const [position, setPosition] = useState(tab.position ?? 'line');
     const [expanded, setExpanded] = useState(new Set());
-    const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine);
+    const mixed = !/\.(py|[cm]?js)$/i.test(tab.path ?? "");
+    const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine, mixed);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
-    const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
     const allExpanded = expandable.length > 0 && expandable.every(line => expanded.has(line));
+    const base = useMemo(() => editorExtensions(tab.language, mixed), [tab.language, mixed]);
     const sourceExtensions = useMemo(() => [
         ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
     ], [base, groups, expanded, synced]);

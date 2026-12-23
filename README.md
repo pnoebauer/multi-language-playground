@@ -20,7 +20,7 @@ A full page reload restores the starter example.
 ## Sections
 
 Start a section with `# [Python]` or `# [JavaScript]`. Legacy markers such as
-`#%% py` and `#%% js` still work. Text before the first marker is ignored.
+`#%% py` and `#%% js` still work. Code before the first marker uses the initial tab language.
 
 Each language shares its variables across sections within one run.
 A syntax or runtime error stops that section. Subsequent sections still run.
@@ -66,7 +66,9 @@ automatically with your account permissions when a tab becomes active.
 New sessions start with an empty Python tab. Cmd+N creates a Python tab and
 Cmd+Shift+N creates a JavaScript tab. Use Cmd+O to open UTF-8 files, Cmd+S
 to save, Cmd+Shift+S for Save As, Cmd+W to close a tab, and Cmd+Q to quit.
-Mixed files use section headers. Save them with a .playground extension.
+New unsaved tabs and .playground files support mixed sections. Saved .py files
+use only Python and .js, .mjs and .cjs files use only JavaScript. Section
+shortcuts and language switching are disabled in these single-language files.
 
 The app stores a recovery copy of tabs, unsaved text, cursor, scroll position,
 divider and output mode under ~/Library/Application Support/Multi-language Playground/.

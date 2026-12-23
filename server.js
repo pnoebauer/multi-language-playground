@@ -81,20 +81,20 @@ function handleRequest(req, res) {
             const source = payload.source;
             if (req.url === '/run/format') {
                 try {
-                    return sendJson(res, 200, { text: await formatDocument(source, payload.language) });
+                    return sendJson(res, 200, { text: await formatDocument(source, payload.language, payload.mixed) });
                 } catch (error) {
                     return sendJson(res, 422, { error: error.message });
                 }
             }
             if (req.url === '/run/assist') {
                 try {
-                    return sendJson(res, 200, await analyze(source, payload.signature === true, payload.language));
+                    return sendJson(res, 200, await analyze(source, payload.signature === true, payload.language, payload.mixed));
                 } catch (error) {
                     console.error(error.message);
                     return sendJson(res, 503, []);
                 }
             }
-            const split = splitMixedSource(source, payload.language);
+            const split = splitMixedSource(source, payload.language, payload.mixed);
 
             const [py, js] = await Promise.all([
                 runProcess('python3', [path.join(ROOT, 'runners/python.py')], split.python),

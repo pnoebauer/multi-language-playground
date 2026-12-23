@@ -13,8 +13,8 @@ function formatPython(code) {
     });
 }
 
-export async function formatDocument(source, initial) {
-    const sections = splitMixedSource(source, initial);
+export async function formatDocument(source, initial, mixed) {
+    const sections = splitMixedSource(source, initial, mixed);
     const result = source.split('\n');
     for (const [language, blocks] of Object.entries(sections)) {
         for (const { start, lines } of blocks) {

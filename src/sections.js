@@ -11,7 +11,7 @@ export function sectionLanguage(text) {
     return marker && languageOf(marker);
 }
 
-export function splitMixedSource(source, initial) {
+export function splitMixedSource(source, initial, mixed = true) {
     const sections = { python: [], javascript: [] };
     let current;
     if (initial === 'python' || initial === 'javascript') {
@@ -19,7 +19,7 @@ export function splitMixedSource(source, initial) {
         sections[initial].push(current);
     }
     for (const [index, line] of source.split(/\r?\n/).entries()) {
-        const language = sectionLanguage(line);
+        const language = mixed && sectionLanguage(line);
         if (language) {
             current = { start: index + 2, lines: [] };
             sections[language].push(current);

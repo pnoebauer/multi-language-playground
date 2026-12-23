@@ -32,7 +32,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
     return { text, groups };
 }
 
-export function useOutput(source, position, language, expanded, editingLine) {
+export function useOutput(source, position, language, expanded, editingLine, mixed) {
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         if (!import.meta.hot) return;
@@ -51,7 +51,7 @@ export function useOutput(source, position, language, expanded, editingLine) {
                     signal,
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source, language }),
+                    body: JSON.stringify({ source, language, mixed }),
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Run failed.');
@@ -62,7 +62,7 @@ export function useOutput(source, position, language, expanded, editingLine) {
         }
         run();
         return () => controller.abort();
-    }, [source, revision, language]);
+    }, [source, revision, language, mixed]);
     return useMemo(() => {
         if (!result) return { text: source.replace(/[^\n]+/g, ''), groups: new Map() };
         if (result.error) return formatOutput(source, { [language]: { error: result.error } }, position);

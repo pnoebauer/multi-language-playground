@@ -29,14 +29,15 @@ const documentType = NodeType.define({
 });
 
 class PlaygroundParser extends Parser {
-    constructor(initial) {
+    constructor(initial, mixed = true) {
         super();
         this.initial = initial;
+        this.mixed = mixed;
     }
 
     createParse(input) {
         const text = input.read(0, input.length);
-        const markers = [...text.matchAll(markerPattern)];
+        const markers = this.mixed ? [...text.matchAll(markerPattern)] : [];
         if (this.initial && markers[0]?.index !== 0) markers.unshift({ index: 0, initial: this.initial });
         const children = [];
         const positions = [];
@@ -95,10 +96,10 @@ export const sectionKeys = keymap.of([
 ]);
 
 
-export const editorExtensions = initial => [
-    initial ? new Language(data, new PlaygroundParser(initial)) : playgroundLanguage,
+export const editorExtensions = (initial, mixed = true) => [
+    initial ? new Language(data, new PlaygroundParser(initial, mixed)) : playgroundLanguage,
     lintCommands,
-    formatShortcut(initial),
+    formatShortcut(initial, mixed),
     indentGuides,
     goToDefinition,
     python().support,
@@ -106,5 +107,5 @@ export const editorExtensions = initial => [
     signatureHelp,
     autocompletion({ interactionDelay: 0, filterStrict: true, override: [suggest] }),
     Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
-    Prec.highest(sectionKeys),
+    mixed ? Prec.highest(sectionKeys) : [],
 ];
