@@ -19,7 +19,11 @@ for (const mode of ['line', 'call']) {
             const visits = page.locator('.output [data-source="' + producer + '"]');
             const expected = traversals.flatMap(([start, nodes]) =>
                 nodes.map(([node, depth]) => start + ' → ' + node + '  depth ' + depth));
-            await expect(page.locator('.result-label.' + lang).first()).toHaveCSS('background-image', /url\(/);
+            const label = page.locator('.result-label.' + lang).first();
+            await expect(label).toHaveText(lang === 'python' ? 'PY' : 'JS');
+            const offset = await label.evaluate(el =>
+                el.closest('.cm-line').getBoundingClientRect().top - el.getBoundingClientRect().top);
+            expect(offset).toBeGreaterThan(0);
             await expect(visits).toHaveText(expected);
             for (const [start, nodes] of traversals) {
                 const call = 'bfs(' + start + ')' + (lang === 'javascript' ? ';' : '');

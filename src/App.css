@@ -247,12 +247,11 @@ main .output .linked-line.cm-run-error {
 .output .result-label {
   display: inline-block;
   inline-size: var(--language);
-  color: transparent;
-  background: left top .12em / .95em .95em no-repeat;
+  color: var(--muted);
+  font-weight: 600;
+  transform: translateY(-.15em) scale(.85);
+  transform-origin: left center;
 }
-
-.result-label.python { background-image: url('./output/icons/python.svg'); }
-.result-label.javascript { background-image: url('./output/icons/javascript.svg'); }
 
 .output .cm-line:not(:has(.output-summary)) .result-label {
   margin-inline-start: var(--arrow);
