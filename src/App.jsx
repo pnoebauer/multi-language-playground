@@ -105,12 +105,15 @@ function App({ tab, session, native }) {
                 <span className="hint">Runs automatically as you type.</span>
                 <label className="output-title">
                     Output by
-                    <select value={position} onChange={event => update(source, event.target.value)}>
+                    <select title="Source line shows where a value was printed. Call site shows where the function was called. Direct expressions stay in place."
+                        value={position} onChange={event => update(source, event.target.value)}>
                         <option value="line">Source line</option>
                         <option value="call">Call site</option>
                     </select>
                 </label>
-                <button className="group-action" disabled={!expandable.length}
+                <button className="group-action"
+                    title={expandable.length ? undefined : 'Expansion requires multiple results on one line.'}
+                    disabled={!expandable.length}
                     onClick={() => setExpanded(new Set(allExpanded ? [] : expandable))}>
                     <span aria-hidden={allExpanded}>Expand all results</span>
                     <span aria-hidden={!allExpanded}>Collapse all results</span>
