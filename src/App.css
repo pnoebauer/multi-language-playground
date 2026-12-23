@@ -29,7 +29,7 @@ h1 {
   gap: .4em;
 }
 
-.output-title select {
+.output-title select, .group-action {
   font: inherit;
   color: var(--text);
   background: var(--workspace);
@@ -186,30 +186,18 @@ main .output .linked-line.cm-run-error {
   width: 0;
 }
 
-.sync, .output-actions {
+.sync {
   display: flex;
   align-items: center;
 }
 .sync { gap: .35em; cursor: pointer; }
 .sync input { accent-color: var(--focus); margin: 0; }
 
-.output-actions {
-  border: thin solid var(--border);
-  border-radius: .35em;
-  overflow: hidden;
-}
-.output-actions button {
-  background: var(--workspace);
-  color: var(--text);
-  font: inherit;
-  border: none;
-  padding: .35em .65em;
-  cursor: pointer;
-}
-.output-actions button + button { border-inline-start: thin solid var(--border); }
-.output-actions button:enabled:hover { background: var(--border); }
-.output-actions button:disabled { color: var(--muted); cursor: default; }
-.output-actions button:focus-visible { outline-offset: -.2em; }
+.group-action { display: grid; }
+.group-action span { grid-area: 1 / 1; }
+.group-action [aria-hidden="true"] { visibility: hidden; }
+.group-action:enabled:hover { background: var(--border); }
+.group-action:disabled { color: var(--muted); cursor: default; }
 
 .output-summary {
   color: var(--focus);

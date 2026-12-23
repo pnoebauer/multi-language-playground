@@ -12,7 +12,7 @@ for (const mode of ['line', 'call']) {
     test('cyclic graph visits and source links by ' + mode, async ({ page, appURL }) => {
         await page.goto(appURL + '?examples=graph');
         await page.getByRole('combobox').selectOption(mode);
-        await page.getByRole('button', {name: 'Expand all'}).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         const source = await page.locator('.source .cm-line').allTextContents();
         for (const [lang, statement] of [['python', 'print('], ['javascript', 'console.log(']]) {
             const producer = source.findIndex(line => line.includes(statement)) + 1;
@@ -49,7 +49,7 @@ for (const mode of ['line', 'call']) {
 test('the last JavaScript visit still links back after scrolling past Python', async ({ page, appURL }) => {
     await page.setViewportSize({ width: 1100, height: 440 });
     await page.goto(appURL + '?examples=graph');
-    await page.getByRole('button', { name: 'Expand all' }).click();
+    await page.getByRole('button', { name: 'Expand all results' }).click();
     await page.locator('.output .cm-scroller').evaluate(el => el.scrollTop = el.scrollHeight);
     const last = page.locator('.output-details [data-source]').last();
     await expect(last).toHaveText('5 → 2  depth 3');

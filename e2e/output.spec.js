@@ -117,7 +117,7 @@ for (let i = 0; i < 3; i++) console.log(i * 2);
             await expect.poll(async () => (await left.boundingBox()).y - (await right.boundingBox()).y).toBeCloseTo(0, 1);
         };
         await bottom();
-        await page.getByRole('button', { name: 'Expand all' }).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         await expect(page.locator('.output-details:not([aria-hidden]) > div')).toHaveText(['1', '2', '2', '4']);
         await expect(page.locator('.source .output-details')).toHaveCount(synced ? 2 : 0);
         await bottom();
@@ -134,7 +134,7 @@ test('wrapper output identifies each print in execution order', async ({ page, a
     await page.goto(appURL);
     await edit(page, wrappers);
     await page.getByRole('combobox').selectOption('call');
-    await page.getByRole('button', { name: 'Expand all' }).click();
+    await page.getByRole('button', { name: 'Expand all results' }).click();
     for (const [index, lines] of [[0, [4, 11, 6]], [1, [17, 22, 19]]]) {
         const header = page.locator('.output .cm-line:has(.output-summary)').nth(index);
         await expect(header).toHaveAttribute('title', 'Code line ' + lines[0] + ' · Call line ' + (index ? 23 : 12));
@@ -167,7 +167,7 @@ test('typing keeps the toolbar stable while the runner is busy and after an erro
     await page.setViewportSize({ width: 820, height: 500 });
     await page.goto(appURL);
     await edit(page, 'print(1); print(2)');
-    const expand = page.getByRole('button', { name: 'Expand all' });
+    const expand = page.getByRole('button', { name: 'Expand all results' });
     await expect(expand).toBeEnabled();
     const sync = page.getByRole('checkbox', { name: 'Sync scrolling' });
     const initial = await sync.boundingBox();
@@ -205,8 +205,8 @@ for (const [lang, code, error] of [
 test('a new line keeps expanded results visible throughout the run', async ({ page, appURL }) => {
     await page.goto(appURL);
     await edit(page, 'print(1); print(2)\n6*7');
-    await page.getByRole('button', { name: 'Expand all' }).click();
-    const collapse = page.getByRole('button', { name: 'Collapse all' });
+    await page.getByRole('button', { name: 'Expand all results' }).click();
+    const collapse = page.getByRole('button', { name: 'Collapse all results' });
     const details = page.locator('.output .output-details');
     await expect(details).toHaveText('2');
     await page.locator('.source .cm-line').last().click();
@@ -250,7 +250,7 @@ for (const [language, definition, call] of [
         await page.goto(appURL);
         const first = definition.split('\n').length + 2;
         await edit(page, ['# [' + language + ']', definition, call, '6 * 7', '', call].join('\n'));
-        await page.getByRole('button', { name: 'Expand all' }).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         await expect(page.locator('.output .output-details > div')).toHaveText(['Lin', 'Ada', 'Lin']);
         const labels = page.locator('.output [data-reference*="Call line"]');
         await expect(labels).toHaveCount(2);
@@ -264,7 +264,7 @@ for (const [language, definition, call] of [
 for (const sync of [true, false]) {
     test('unequal caller groups keep the last label and following rows aligned, sync ' + sync, async ({ page, appURL }) => {
         await page.goto(appURL);
-        if (!sync) await page.getByRole('checkbox').uncheck();
+        if (!sync) await page.getByRole('checkbox', { name: 'Sync scrolling' }).uncheck();
         await edit(page, `def show(n):
     for i in range(n):
         print(i)
@@ -272,7 +272,7 @@ show(2)
 show(3)
 show(1)
 6*7`);
-        await page.getByRole('button', { name: 'Expand all' }).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         const refs = page.locator('.output [data-reference*="Call line"]');
         await expect(refs).toHaveCount(3);
         await expect(refs.last()).toHaveAttribute('data-reference', 'Code line 3 · Call line 6');
@@ -291,7 +291,7 @@ show(1)
         if (!sync) {
             await expect(page.locator('.source .output-details')).toHaveCount(0);
             expect((await result.boundingBox()).y).toBeGreaterThan((await source.boundingBox()).y);
-            await page.getByRole('checkbox').check();
+            await page.getByRole('checkbox', { name: 'Sync scrolling' }).check();
         }
         await expect.poll(async () => (await result.boundingBox()).y - (await source.boundingBox()).y).toBeCloseTo(0, 1);
     });
@@ -304,7 +304,7 @@ for (const [language, loop] of [
     test(language + ' highlights every expanded value like the first', async ({ page, appURL }) => {
         await page.goto(appURL);
         await edit(page, '# [' + language + ']\n' + loop);
-        await page.getByRole('button', { name: 'Expand all' }).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         const output = page.locator('.output');
         await expect(output.locator('.result-string')).toHaveCount(9);
         await expect(output.locator('.result-literal')).toHaveCount(18);
@@ -329,7 +329,7 @@ for i in range(3):
 for (let i = 1; i < 10; i++) {
     console.log(i);
 }`);
-        await page.getByRole('button', { name: 'Expand all' }).click();
+        await page.getByRole('button', { name: 'Expand all results' }).click();
         for (const [line, count] of [[3, 3], [7, 9]]) {
             const indicator = page.locator(`[data-reference="Code line ${line}"]`);
             await expect(indicator).toHaveCount(1);
@@ -351,7 +351,7 @@ for (const mode of ['line', 'call']) {
             await page.goto(appURL);
             await edit(page, '# [' + language + ']\n' + loop + '\n6 * 7');
             await page.getByRole('combobox').selectOption(mode);
-            await page.getByRole('button', { name: 'Expand all' }).click();
+            await page.getByRole('button', { name: 'Expand all results' }).click();
             const values = page.locator('.output [data-source="3"]');
             const selected = page.locator('.output .linked-line');
             for (const i of [5, 9, 1, 2]) {
@@ -398,3 +398,17 @@ for (const mode of ['line', 'call']) {
         }
     });
 }
+
+test('the global disclosure reflects partially expanded results', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, 'print(1); print(2)\nprint(3); print(4)');
+    const all = page.getByRole('button', { name: 'Expand all results' });
+    await page.getByRole('button', { name: 'Expand 2 outputs on line 1' }).click();
+    const initial = await all.boundingBox();
+    await all.click();
+    await expect(page.locator('.output .output-details')).toHaveCount(2);
+    const collapse = page.getByRole('button', { name: 'Collapse all results' });
+    expect(await collapse.boundingBox()).toEqual(initial);
+    await collapse.click();
+    await expect(page.locator('.output .output-details')).toHaveCount(0);
+});

@@ -65,6 +65,7 @@ function App({ tab, session, native }) {
     const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
     const base = useMemo(() => editorExtensions(tab.language), [tab.language]);
+    const allExpanded = expandable.length > 0 && expandable.every(line => expanded.has(line));
     const sourceExtensions = useMemo(() => [
         ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
     ], [base, groups, expanded, synced]);
@@ -108,10 +109,11 @@ function App({ tab, session, native }) {
                         <option value="call">Call site</option>
                     </select>
                 </label>
-                <div className="output-actions" role="group" aria-label="Grouped results">
-                    <button disabled={!expandable.length} onClick={() => setExpanded(new Set(expandable))}>Expand all</button>
-                    <button disabled={!expandable.length} onClick={() => setExpanded(new Set())}>Collapse all</button>
-                </div>
+                <button className="group-action" disabled={!expandable.length}
+                    onClick={() => setExpanded(new Set(allExpanded ? [] : expandable))}>
+                    <span aria-hidden={allExpanded}>Expand all results</span>
+                    <span aria-hidden={!allExpanded}>Collapse all results</span>
+                </button>
                 <label className="sync">
                     <input type="checkbox" checked={synced} onChange={event => {
                         if (event.target.checked) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
