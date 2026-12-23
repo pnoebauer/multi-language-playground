@@ -8,14 +8,24 @@ import { isolateHistory } from '@codemirror/commands';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import { languageOf, markerPattern, sectionLanguage } from '../sections.js';
-import { defineLanguageFacet, Language, languageDataProp } from '@codemirror/language';
+import { defineLanguageFacet, indentNodeProp, Language, languageDataProp } from '@codemirror/language';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { python, pythonLanguage } from '@codemirror/lang-python';
 import { NodeType, Parser, Tree } from '@lezer/common';
 
 const data = defineLanguageFacet();
 const documentType = NodeType.define({
-    id: 0, name: 'Playground', top: true, props: [[languageDataProp, data]],
+    id: 0, name: 'Playground', top: true,
+    props: [
+        [languageDataProp, data],
+        [indentNodeProp, context => {
+            const section = context.node.childBefore(context.pos);
+            if (section?.type === pythonLanguage.parser.topNode && context.pos === context.simulatedBreak) {
+                return context.lineIndent(context.pos, -1);
+            }
+            return 0;
+        }],
+    ],
 });
 
 class PlaygroundParser extends Parser {

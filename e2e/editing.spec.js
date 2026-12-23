@@ -156,3 +156,16 @@ test('Option Shift F consumes the Mac Ï key even on invalid input', async ({ pa
     await expect(page.locator('.cm-panel-lint')).toContainText('Formatting failed');
     await expect(page.locator('.source .cm-line')).toHaveText('x = )');
 });
+
+for (const [name, code, depth] of [
+    ['function', 'def f():\n    print(1)', 4],
+    ['nested block', '# [JavaScript]\n1\n# [Python]\ndef f(x):\n    if x:\n        print(x)', 8],
+    ['blank line', 'def f():\n    print(1)\n    ', 4],
+]) {
+    test('Enter keeps Python indentation after a ' + name, async ({ page }) => {
+        await edit(page, code);
+        await page.keyboard.press('Enter');
+        await page.keyboard.insertText('x = 2');
+        expect(await page.locator('.source .cm-line').last().textContent()).toBe(' '.repeat(depth) + 'x = 2');
+    });
+}
