@@ -1,3 +1,4 @@
+import { lintCommands } from './lint.js';
 import { goToDefinition } from './definition.js';
 import { indentGuides } from './indentGuides.js';
 import { suggest, signatureHelp } from './completions.js';
@@ -85,6 +86,7 @@ export const sectionKeys = keymap.of([
 
 export const editorExtensions = initial => [
     initial ? new Language(data, new PlaygroundParser(initial)) : playgroundLanguage,
+    lintCommands,
     indentGuides,
     goToDefinition,
     python().support,

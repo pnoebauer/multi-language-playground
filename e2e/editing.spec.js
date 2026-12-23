@@ -122,3 +122,18 @@ for (const [language, indent] of [['Python', '    '], ['JavaScript', '  ']]) {
         expect(counts).toEqual([0, 0, 1, 2, 1, 0]);
     });
 }
+
+test('lint checks both languages on demand and clears stale diagnostics', async ({ page }) => {
+    await edit(page, '# [Python]\nx = )\n# [JavaScript]\nconst n = ;\n42  ');
+    const panel = page.locator('.cm-panel-lint');
+    await expect(panel).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+Alt+f');
+    await expect(panel).toContainText('Line 2');
+    await expect(panel).toContainText('Line 4');
+    await expect(panel).toContainText('Line 5 — Trailing whitespace');
+    await page.keyboard.press('Escape');
+    await edit(page, '# [Python]\nx = 2\n# [JavaScript]\nconst n = 2;');
+    await expect(page.locator('.cm-lintRange')).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+Alt+f');
+    await expect(panel).toContainText('No diagnostics');
+});
