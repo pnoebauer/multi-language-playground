@@ -55,14 +55,37 @@ See [Testing](TESTING.md) for setup and snapshot review.
 
 ## macOS app
 
-On Apple silicon with Xcode Command Line Tools, Node 22.13+ and uv installed,
-run `npm ci` and `npm run app`. Copy `dist-mac/Multi-language Playground.app`
-to the Desktop and double-click it. The app includes its own Node, Python 3.13
-plus Jedi, Black and Prettier. It uses macOS WebKit and starts a private loopback server on a
+### Install from a DMG (Apple silicon)
+
+1. Open the DMG in Finder and drag **Multi-language Playground** onto **Applications**.
+2. Eject the disk image and open the app from **Applications**.
+3. If it opens normally, you're done. The app includes Node, Python 3.13,
+   Jedi, Black and Prettier. No terminal commands are required.
+
+This build is locally signed and hasn't been notarized by Apple. If macOS
+can't verify the developer, first confirm that you trust the build. After
+trying to open the app, go to **System Settings → Privacy & Security**.
+If **Open Anyway** appears for Multi-language Playground, select it and
+confirm. This approves only this app. See [Apple's instructions](https://support.apple.com/en-gb/guide/mac-help/mh40617/mac).
+If macOS reports malware or a damaged app, stop.
+
+**Only open trusted code.** It runs automatically with your account
+permissions when a tab becomes active.
+
+### Build from source (Apple silicon)
+
+Install Xcode Command Line Tools, Node 22.13+ in the Node 22 series and uv.
+From the repository root, run `npm ci` and `npm run app`. The app is at
+`dist-mac/Multi-language Playground.app`. To package it, run
+`bash desktop/dmg.sh`. The script verifies the DMG in `dist-mac/` and prints
+its SHA-256 checksum. Move an existing same-version DMG before rebuilding.
+Generated apps and disk images stay outside Git.
+
+### Using the app
+
+The app uses macOS WebKit and starts a private loopback server on a
 dynamic port. Quit with Cmd+Q to stop it.
 
-The app is signed locally for development. Only open trusted code. It runs
-automatically with your account permissions when a tab becomes active.
 New sessions start with an empty Python tab. Cmd+N creates a Python tab and
 Cmd+Shift+N creates a JavaScript tab. Use Cmd+O to open UTF-8 files, Cmd+S
 to save, Cmd+Shift+S for Save As, Cmd+W to close a tab, and Cmd+Q to quit.
