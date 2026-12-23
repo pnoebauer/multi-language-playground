@@ -1,6 +1,21 @@
 # [Python]
 # 👋 Welcome to Multi-language Playground!
 # Type an expression to see its result on the right.
+# Expand the numbers, then switch Output by to Call site.
+def count(n):
+    for i in range(1, n + 1):
+        print(i)
+count(3)
+count(4)
+
+# [JavaScript]
+function count(n) {
+    for (let i = 1; i <= n; i++) console.log(i);
+}
+count(3);
+count(4);
+
+# [Python]
 # Try removing the first # from an example below.
 
 # from collections import Counter, defaultdict

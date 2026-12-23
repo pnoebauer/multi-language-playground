@@ -8,8 +8,21 @@ extension Playground {
             do {
                 try FileManager.default.createDirectory(at: testFolder, withIntermediateDirectories: true)
                 if examples {
-                    try await check("document.querySelector('.output')?.innerText.includes('32') && document.querySelector('.source').innerText.includes('Welcome')")
-                    print("PASS examples")
+                    try await check("document.querySelector('.output')?.innerText.includes('1 · 2 · 3') && document.querySelector('.source').innerText.includes('Welcome')")
+                    let summaries = "document.querySelectorAll('.output-summary')"
+                    let details = "document.querySelectorAll('.output .output-details > div')"
+                    try await check("\(summaries).length === 2")
+                    for groups in [2, 4] {
+                        if groups == 4 {
+                            try await web.evaluateJavaScript("const mode = document.querySelector('.output-title select'); mode.value = 'call'; mode.dispatchEvent(new Event('change', { bubbles: true }))")
+                            try await check("\(summaries).length === 4")
+                        }
+                        try await web.evaluateJavaScript("document.querySelector('.group-action').click()")
+                        try await check("\(details).length === \(14 - groups)")
+                        try await web.evaluateJavaScript("document.querySelector('.group-action').click()")
+                        try await check("\(details).length === 0")
+                    }
+                    print("PASS examples, source and call grouping, expand and collapse")
                 } else if workspace.tabs.count == 1 {
                     try await check("document.querySelector('.source .cm-content')?.innerText.trim() === ''")
                     typeCode("6*7")
