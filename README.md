@@ -7,7 +7,7 @@ run with your user account's permissions.
 ## Development
 
 Install dependencies with `npm ci` using Node 22.13+ in the Node 22 series.
-Set up Python completion once with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+Set up Python completion and formatting once with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 Run `npm start` to start both services. To run them separately use
 
 1. `npm run runner` starts the local API and watches its Node modules.
@@ -30,6 +30,8 @@ The process timeout applies to all sections of a language together.
 | --- | --- | --- |
 | Toggle Python marker | Cmd+Option+1 | Ctrl+Alt+1 |
 | Toggle JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
+| Format document with Black and Prettier | Option+Shift+F | Alt+Shift+F |
+| Check syntax and trailing whitespace | Cmd+Option+F | Ctrl+Alt+F |
 | Toggle comment | Cmd+/ | Ctrl+/ |
 
 Shortcuts toggle the header on the current line. Existing text becomes the section title.
@@ -56,7 +58,7 @@ See [Testing](TESTING.md) for setup and snapshot review.
 On Apple silicon with Xcode Command Line Tools, Node 22.13+ and uv installed,
 run `npm ci` and `npm run app`. Copy `dist-mac/Multi-language Playground.app`
 to the Desktop and double-click it. The app includes its own Node, Python 3.13
-and Jedi. It uses macOS WebKit and starts a private loopback server on a
+plus Jedi, Black and Prettier. It uses macOS WebKit and starts a private loopback server on a
 dynamic port. Quit with Cmd+Q to stop it.
 
 The app is signed locally for development. Only open trusted code. It runs
