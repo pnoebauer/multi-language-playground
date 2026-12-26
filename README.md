@@ -4,6 +4,8 @@ Run Python and JavaScript in the same document. As you type, each result
 appears beside the code that produced it. Compare two implementations or
 follow a loop across several function calls.
 
+**[Download for Mac](https://github.com/pnoebauer/multi-language-playground/releases/download/v0.1.0/Playground-0.1.0-arm64.dmg)** · Apple silicon · macOS 27.3+ · [Installation guide](docs/guide.md#macos-app)
+
 ![Python and JavaScript count from 1 to 3 and 1 to 4, with results beside each call](docs/count.png)
 
 ## Try the example
@@ -37,7 +39,10 @@ Reloading clears browser edits. Stop both services with Ctrl+C.
 ## Mac app
 
 The Apple silicon app adds tabs, file saving and session recovery.
-With Xcode Command Line Tools and `uv` installed, run `npm run app` after
+Open the DMG, drag the app to Applications and eject the disk image.
+The build is locally signed and has not been notarized by Apple.
+
+To build from source with Xcode Command Line Tools and `uv` installed, run `npm run app` after
 `npm ci`. Open `dist-mac/Multi-language Playground.app`.
 
 [Mac installation](docs/guide.md#macos-app) · [Keyboard shortcuts](docs/guide.md#sections) · [More examples](examples/) · [Testing](TESTING.md)

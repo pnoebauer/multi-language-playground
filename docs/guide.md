@@ -47,8 +47,9 @@ See [Testing](../TESTING.md) for setup and snapshot review.
 
 ## macOS app
 
-Build from source using the steps below. If you already have a DMG, you
-can skip the build. GitHub source archives contain no app or installer.
+The [v0.1.0 release](https://github.com/pnoebauer/multi-language-playground/releases/tag/v0.1.0)
+includes a DMG for Apple silicon running macOS 27.3 or later.
+Choose the DMG under **Assets**. The source archives contain no installer.
 
 ### Install from a DMG (Apple silicon)
 
