@@ -10,7 +10,7 @@ export const test = base.extend({
         const runner = 'http://127.0.0.1:' + server.address().port;
         const app = await createServer({
             cacheDir: 'node_modules/.vite-e2e-' + browserName,
-            server: { host: '127.0.0.1', port: 0, proxy: { '/run': runner } },
+            server: { host: '127.0.0.1', port: 0, proxy: { '/run': { target: runner, changeOrigin: false } } },
         });
         try {
             await app.listen();

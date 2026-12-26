@@ -16,9 +16,9 @@ before(async () => {
 });
 after(() => server.close());
 
-function post(body) {
+function post(body, headers = {}) {
     return fetch('http://127.0.0.1:' + server.address().port + '/run', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body,
     });
 }
 
@@ -29,6 +29,16 @@ for (const body of ['{', 'null', '{"source":3}']) {
         assert.ok((await response.json()).error);
     });
 }
+
+test('reject requests from unrelated browser origins', async () => {
+    const response = await post('{}', { Origin: 'https://example.org' });
+    assert.equal(response.status, 403);
+});
+
+test('reject plain text before parsing the request', async () => {
+    const response = await post('{}', { 'Content-Type': 'text/plain' });
+    assert.equal(response.status, 415);
+});
 
 async function run(source) {
     const response = await post(JSON.stringify({ source }));

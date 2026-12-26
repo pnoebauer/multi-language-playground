@@ -8,6 +8,7 @@ async function formatDocument(view, language, mixed) {
     try {
         const response = await fetch('./run/format', {
             method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ source: doc.toString(), language, mixed }),
         });
         const { text, error } = await response.json();

@@ -40,6 +40,7 @@ function runProcess(command, args, sections) {
             finish({ error: `Stopped: execution exceeded ${RUN_TIMEOUT_MS} ms.` });
         }, RUN_TIMEOUT_MS);
 
+        child.stdin.on('error', error => finish({ error: error.message }));
         child.stdin.end(JSON.stringify(sections.map(({ start, lines }) => ({
             start, code: lines.join('\n'),
         }))));
@@ -56,6 +57,9 @@ function sendJson(res, status, data) {
 
 function handleRequest(req, res) {
     if (req.method === 'POST' && ['/run', '/run/assist', '/run/format'].includes(req.url)) {
+        if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+            return sendJson(res, 415, { error: 'Expected application/json.' });
+        }
         let body = '';
         req.setEncoding('utf8');
 
@@ -110,7 +114,14 @@ function handleRequest(req, res) {
     res.end('Not found');
 }
 
-export const server = http.createServer(handleRequest);
+export const server = http.createServer((req, res) => {
+    const { host, origin } = req.headers;
+    if (!/^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(host) ||
+        (origin && origin !== 'http://' + host)) {
+        return sendJson(res, 403, { error: 'Expected a local, same-origin request.' });
+    }
+    handleRequest(req, res);
+});
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (process.argv.includes('--desktop')) {
