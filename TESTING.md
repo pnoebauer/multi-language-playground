@@ -1,6 +1,7 @@
 # Testing
 
-After `npm ci`, run `npx playwright install --only-shell chromium` once.
+Follow the [local setup](README.md#run-locally) through the Python dependency
+installation, then run `npx playwright install --only-shell chromium` once.
 Use `npm run check` to run lint, Node tests and Playwright. The GitHub
 Actions workflow runs the same checks on pushes and pull requests.
 
@@ -13,6 +14,19 @@ Actions workflow runs the same checks on pushes and pull requests.
 
 No running development services or production build are required. To inspect
 release chunk sizes separately, use `npm run build`. This writes to `dist/`.
+
+## Mac app
+
+On Apple silicon, follow the [build instructions](README.md#build-from-source-apple-silicon)
+and run `npm run test:app`. The native checks use a temporary session and
+exercise Python and JavaScript execution, saving, reopening, recovery and both
+output modes. They run without taking focus. They do not test Gatekeeper or
+the real file picker.
+
+For a packaging check, build the DMG, mount it in Finder and verify that the
+app, Applications shortcut and installation instructions are present.
+Test the installed copy after ejecting the image. Check that opening examples
+and switching output modes work without a running development server.
 
 ## Reviewing snapshots
 

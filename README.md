@@ -1,21 +1,64 @@
 # Multi-language Playground
 
-Write Python and JavaScript in one CodeMirror editor. Results appear beside
-the lines that produced them. Use trusted local code only. The interpreters
-run with your user account's permissions.
+Write Python and JavaScript side by side in one document. Edit an expression
+and see its value beside the code. Compare the two implementations, trace a
+function call, or expand the individual values printed by a loop.
 
-## Development
+[Run locally](#run-locally) · [macOS app](#macos-app) · [Examples](examples/) · [Testing](TESTING.md)
 
-Install dependencies with `npm ci` using Node 22.13+ in the Node 22 series.
-Set up Python completion and formatting once with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
-Run `npm start` to start both services. To run them separately use
+![Python and JavaScript classes and functions with their results aligned in the editor](e2e/snapshots/mixed.png)
 
-1. `npm run runner` starts the local API and watches its Node modules.
-2. `npm run dev` starts Vite. Open the local address it prints.
+> **Run trusted code only.** The playground automatically executes code on
+> your computer with your account permissions, including when you open or
+> restore a file. It has no security sandbox. Keep the runner on localhost.
 
-The editor runs automatically. Saving either interpreter in `runners/`
-also reruns the current document through Vite's development connection.
-A full page reload restores the starter example.
+## Run locally
+
+Use Node.js 22.13 or later in the 22.x series, npm and Python 3.12 or 3.13.
+These commands target macOS and Linux. Start in the repository root.
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm start
+```
+
+Open the address Vite prints (usually [localhost:5173](http://localhost:5173)).
+The browser starts blank. Try [the guided examples](http://localhost:5173/?examples)
+or [a graph traversal](http://localhost:5173/?examples=graph). Reloading
+discards browser edits. For saved files and session recovery use the Mac app.
+
+`npm start` runs the editor and the local API together. Stop both with Ctrl+C.
+For separate terminals use `npm run dev` and `npm run runner`.
+If requests fail, check both processes and make sure port 4173 is available.
+The browser needs the API even when the editor loads successfully.
+
+## Try it
+
+Paste this into an empty playground.
+
+```text
+# [Python]
+def count(n):
+    for i in range(1, n + 1):
+        print(i)
+count(3)
+count(4)
+
+# [JavaScript]
+function count(n) {
+    for (let i = 1; i <= n; i++) console.log(i);
+}
+count(3);
+count(4);
+```
+
+- **Source line** groups all seven values beside each print or log statement.
+- **Call site** puts three values beside `count(3)` and four beside `count(4)`.
+  Direct expressions such as `6 * 7` stay in place in either mode.
+- Use the arrow beside a group to expand it. Click a value to highlight the
+  code that produced it. Turn off **Sync scrolling** to scroll independently.
 
 ## Sections
 
@@ -24,7 +67,9 @@ Start a section with `# [Python]` or `# [JavaScript]`. Legacy markers such as
 
 Each language shares its variables across sections within one run.
 A syntax or runtime error stops that section. Subsequent sections still run.
-The process timeout applies to all sections of a language together.
+Each edit starts a fresh run. Each language has a two-second execution
+limit across its sections. Python and JavaScript have separate namespaces.
+JavaScript runs as a script in a Node VM without browser DOM or module imports.
 
 | Action | macOS | Linux / Windows |
 | --- | --- | --- |
@@ -34,7 +79,7 @@ The process timeout applies to all sections of a language together.
 | Check syntax and trailing whitespace | Cmd+Option+F | Ctrl+Alt+F |
 | Toggle comment | Cmd+/ | Ctrl+/ |
 
-Shortcuts toggle the header on the current line. Existing text becomes the section title.
+The marker shortcuts toggle the header on the current line. Existing text becomes the section title.
 Press the same shortcut to restore the text or the other one to switch languages.
 
 Type to see suggestions or press Ctrl+Space. Tab accepts the selected suggestion
@@ -54,6 +99,9 @@ spaces inside a Python block.
 See [Testing](TESTING.md) for setup and snapshot review.
 
 ## macOS app
+
+Build from source using the steps below. If you already have a DMG, you
+can skip the build. GitHub source archives contain no app or installer.
 
 ### Install from a DMG (Apple silicon)
 
@@ -97,7 +145,7 @@ The app stores a recovery copy of tabs, unsaved text, cursor, scroll position,
 divider and output mode under ~/Library/Application Support/Multi-language Playground/.
 Restoring the session uses the recovered text. Saving checks for changes on disk.
 
-Use File → Open Examples or run `npm run app:examples` after building for
-a separate example session. For Vite, append `?examples` to the local URL.
+Use File → Open Examples for a new example tab. Run `npm run app:examples`
+after building for a separate example session. For Vite, append `?examples` to the local URL.
 Run `npm run test:app` after building to exercise three native launches
 with isolated temporary files. The test substitutes paths for file pickers.
