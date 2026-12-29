@@ -18,7 +18,6 @@ function reference(group, index, line, collapsed = false) {
     const width = collapsed ? values.map(part => part.value).join(' · ').length
         : values.reduce((max, part) => Math.max(max, part.value.length), 0);
     return { targets, attributes: {
-        title: label,
         'data-reference': label,
         style: `--rows: ${collapsed ? 1 : values.length}; --value-width: ${width}ch`,
     } };

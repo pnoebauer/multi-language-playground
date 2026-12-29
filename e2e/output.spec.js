@@ -137,11 +137,12 @@ test('wrapper output identifies each print in execution order', async ({ page, a
     await page.getByRole('button', { name: 'Expand all results' }).click();
     for (const [index, lines] of [[0, [4, 11, 6]], [1, [17, 22, 19]]]) {
         const header = page.locator('.output .cm-line:has(.output-summary)').nth(index);
-        await expect(header).toHaveAttribute('title', 'Code line ' + lines[0] + ' · Call line ' + (index ? 23 : 12));
+        await expect(header).not.toHaveAttribute('title');
+        await expect(header).toHaveAttribute('data-reference', 'Code line ' + lines[0] + ' · Call line ' + (index ? 23 : 12));
         const details = page.locator('.output .output-details').nth(index).locator('div');
         await expect(details).toHaveText(['hello', '******---']);
-        await expect(details.first()).toHaveAttribute('title', 'Code line ' + lines[1] + ' · Call line ' + (index ? 23 : 12));
-        await expect(details.last()).toHaveAttribute('title', 'Code line ' + lines[2] + ' · Call line ' + (index ? 23 : 12));
+        await expect(details.first()).toHaveAttribute('data-reference', 'Code line ' + lines[1] + ' · Call line ' + (index ? 23 : 12));
+        await expect(details.last()).toHaveAttribute('data-reference', 'Code line ' + lines[2] + ' · Call line ' + (index ? 23 : 12));
     }
 });
 
