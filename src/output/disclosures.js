@@ -16,7 +16,7 @@ function reference(group, index, line, collapsed = false) {
     if (origins.length > 1 || origins[0] !== line) targets.push(['Call line ', call]);
     const label = targets.map(([prefix, numbers]) => prefix + numbers.join(', ')).join(' · ');
     const width = collapsed ? values.map(part => part.value).join(' · ').length
-        : values.reduce((max, part) => Math.max(max, part.value.length), 0);
+        : group.valueWidth;
     return { targets, attributes: {
         'data-reference': label,
         style: `--rows: ${collapsed ? 1 : values.length}; --value-width: ${width}ch`,

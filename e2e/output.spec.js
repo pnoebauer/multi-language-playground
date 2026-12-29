@@ -441,3 +441,21 @@ test('focused output hides its caret and still allows selection', async ({ page,
     await page.keyboard.press('ControlOrMeta+a');
     expect(await page.evaluate(() => window.getSelection().toString())).toContain('42');
 });
+
+test('references align within an expanded call without shifting other results', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, `def greet(name):
+    print("Hello", name)
+    print("Goodbye", name)
+greet("Ada")
+6 * 7`);
+    await page.getByRole('combobox').selectOption('call');
+    const last = page.locator('.line-links').last();
+    await expect(last).toBeVisible();
+    const before = (await last.boundingBox()).x;
+    await page.getByRole('button', { name: 'Expand all results' }).click();
+    const links = page.locator('.line-links');
+    await expect(links).toHaveCount(3);
+    expect((await links.nth(0).boundingBox()).x).toBe((await links.nth(1).boundingBox()).x);
+    expect((await last.boundingBox()).x).toBe(before);
+});
