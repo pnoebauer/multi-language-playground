@@ -17,6 +17,14 @@ cp server.js package*.json "$resources/"
 cp src/sections.js "$resources/src/"
 cp -R runners intelligence dist "$resources/"
 npm ci --prefix "$resources" --omit=dev --ignore-scripts --no-audit --no-fund
+icons="$stage/Playground.iconset"
+mkdir "$icons"
+for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" desktop/Icon.png --out "$icons/icon_${size}x${size}.png" >/dev/null
+    sips -z "$((size*2))" "$((size*2))" desktop/Icon.png --out "$icons/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$icons" -o "$resources/Playground.icns"
+trash "$icons"
 cp desktop/Info.plist "$app/Contents/"
 swiftc desktop/*.swift -o "$app/Contents/MacOS/Playground"
 codesign --force --sign - "$app"
