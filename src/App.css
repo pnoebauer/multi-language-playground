@@ -287,9 +287,9 @@ main .output .linked-line.cm-run-error {
   border: none;
   color: inherit;
   background: transparent;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: .18em;
 }
-.output .line-links button:hover { color: var(--focus); }
+.output .line-links button:is(:hover, :focus-visible) { color: var(--focus); text-decoration: underline; }
 .output [data-source] { cursor: pointer; }
 .output [data-source]:hover { text-decoration: underline; }
