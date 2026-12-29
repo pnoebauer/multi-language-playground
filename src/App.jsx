@@ -78,10 +78,11 @@ function App({ tab, session, native }) {
     ], [groups, expanded]);
 
     function revealSource(event) {
-        const value = event.target.closest('[data-source]');
-        if (!value || !window.getSelection().isCollapsed) return;
+        const value = event.target.closest('[data-source], [data-jump]')
+            ?? event.target.closest('.output-details > div')?.querySelector('[data-source]');
+        if (!value || (!value.matches('button') && !window.getSelection().isCollapsed)) return;
         const view = editor.current.view;
-        const line = Number(value.dataset.source);
+        const line = Number(value.dataset.jump ?? value.dataset.source);
         if (!line || line > view.state.doc.lines) return;
         const { from, to } = view.state.doc.line(line);
         view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });

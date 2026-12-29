@@ -262,8 +262,9 @@ main .output .linked-line.cm-run-error {
 .output .cm-line[data-reference] {
   --guide: calc(var(--line-inset) + var(--value-inset) + var(--value-width) + 1.5ch);
 }
-.output [data-reference]::before {
-  content: attr(data-reference);
+.output .cm-widgetBuffer { display: none; }
+.output .line-links [data-caption]::after { content: attr(data-caption); }
+.output .line-links {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: var(--guide);
@@ -272,10 +273,23 @@ main .output .linked-line.cm-run-error {
   block-size: calc(var(--rows) * 1lh);
   border-inline-start: thin solid;
   padding-inline: 1ch;
-  white-space: nowrap;
+  white-space: pre;
   color: var(--muted);
+  z-index: 1;
   pointer-events: none;
 }
 
+.output .line-links button {
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  border: none;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.output .line-links button:hover { color: var(--focus); }
 .output [data-source] { cursor: pointer; }
 .output [data-source]:hover { text-decoration: underline; }

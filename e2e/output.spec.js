@@ -171,9 +171,10 @@ test('typing keeps the toolbar stable while the runner is busy and after an erro
     await expect(expand).toBeEnabled();
     const sync = page.getByRole('checkbox', { name: 'Sync scrolling' });
     const initial = await sync.boundingBox();
-    const pending = new Promise(resolve => page.route('**/run', resolve, { times: 1 }));
+    const pending = Promise.withResolvers();
+    await page.route('**/run', pending.resolve, { times: 1 });
     await page.keyboard.press('Backspace');
-    const request = await pending;
+    const request = await pending.promise;
     await expect(expand).toBeEnabled();
     await expect(page.locator('.output .cm-line')).toHaveText('PY 1 · 2');
     await request.continue();
@@ -212,9 +213,10 @@ test('a new line keeps expanded results visible throughout the run', async ({ pa
     await page.locator('.source .cm-line').last().click();
     await page.keyboard.press('End');
     const initial = await collapse.boundingBox();
-    const pending = new Promise(resolve => page.route('**/run', resolve, { times: 1 }));
+    const pending = Promise.withResolvers();
+    await page.route('**/run', pending.resolve, { times: 1 });
     await page.keyboard.press('Enter');
-    const request = await pending;
+    const request = await pending.promise;
     await expect(collapse).toBeEnabled();
     await expect(details).toHaveText('2');
     expect(await collapse.boundingBox()).toEqual(initial);
@@ -232,7 +234,7 @@ for (const [lang, caller, producer] of [['Python', 12, 11], ['JavaScript', 23, 2
             await edit(page, wrappers);
             await page.getByRole('combobox').selectOption('call');
             const row = page.locator('.output .cm-line').nth(caller - 1);
-            if (open) await row.getByRole('button').click();
+            if (open) await row.getByRole('button', { name: /Expand/ }).click();
             const hello = open ? page.locator('.output-details [data-source="' + producer + '"]') : row.getByText('hello', { exact: true });
             await hello.click();
             if (open) await expect(page.locator('.output .linked-line')).toHaveText('hello');
@@ -334,7 +336,7 @@ for (let i = 1; i < 10; i++) {
             const indicator = page.locator(`[data-reference="Code line ${line}"]`);
             await expect(indicator).toHaveCount(1);
             const rows = await indicator.evaluate(node => {
-                const guide = getComputedStyle(node, '::before');
+                const guide = getComputedStyle(node.querySelector('.line-links'));
                 return parseFloat(guide.height) / parseFloat(guide.lineHeight);
             });
             expect(rows).toBeCloseTo(count);
@@ -383,6 +385,19 @@ function greet(name) {
 greet("Lin");`;
 
 for (const mode of ['line', 'call']) {
+    test('jump to either the producer or caller in ' + mode, async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, separatedCalls);
+        await page.getByRole('combobox').selectOption(mode);
+        for (const line of [6, 3, 14, 10]) {
+            const prefix = [6, 14].includes(line) ? 'Call line ' : 'Code line ';
+            await page.getByRole('button', { name: prefix + line, exact: true }).click({
+                position: { x: 3, y: 6 },
+            });
+            await expect(page.locator('.source .cm-line').nth(line - 1)).toHaveClass(/linked-line/);
+        }
+    });
+
     test('single results identify their code and align in ' + mode, async ({ page, appURL }) => {
         await page.goto(appURL);
         await edit(page, separatedCalls);

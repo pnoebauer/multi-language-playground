@@ -34,7 +34,7 @@ for (const mode of ['line', 'call']) {
                     const ref = page.locator('[data-reference="Code line ' + producer + ' · Call line ' + line + '"]');
                     await expect(ref).toHaveCount(1);
                     const height = await ref.evaluate(el => {
-                        const guide = getComputedStyle(el, '::before');
+                        const guide = getComputedStyle(el.querySelector('.line-links'));
                         return parseFloat(guide.height) / parseFloat(getComputedStyle(el).lineHeight);
                     });
                     expect(height).toBeCloseTo(nodes.length);
