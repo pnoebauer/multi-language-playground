@@ -38,9 +38,17 @@ extension Playground {
                     try await check("document.querySelector('.source .cm-content')?.innerText.includes('6*7')")
                     try shortcut("n")
                     try await check("document.querySelectorAll('.tabs > div').length === 3")
-                    try shortcut("n", shift: true)
-                    try await check("document.querySelector('.current')?.innerText.includes('.js')")
-                    typeCode("const double = x => x*2; double(21)")
+                    try shortcut("n")
+                    try shortcut("\t", control: true)
+                    guard workspace.active == 0 else { print("Next tab", workspace.active); throw CocoaError(.userCancelled) }
+                    try shortcut("\u{19}", shift: true, control: true)
+                    guard workspace.active == 3 else { print("Previous tab", workspace.active); throw CocoaError(.userCancelled) }
+                    try shortcut("-")
+                    guard web.pageZoom < 1 else { throw CocoaError(.userCancelled) }
+                    try shortcut("0")
+                    guard web.pageZoom == 1 else { throw CocoaError(.userCancelled) }
+                    try await check("document.querySelector('.current')?.innerText.includes('.playground')")
+                    typeCode("# [JavaScript]\nconst double = x => x*2; double(21)")
                     try await check("document.querySelector('.output')?.innerText.includes('42')")
                     print("PASS blank launch, save, save as, close, open, new, Python and JS")
                 } else {
@@ -71,11 +79,13 @@ extension Playground {
         throw CocoaError(.validationMissingMandatoryProperty)
     }
 
-    private func shortcut(_ key: String, shift: Bool = false) throws {
+    private func shortcut(_ key: String, shift: Bool = false, control: Bool = false) throws {
+        var modifiers: NSEvent.ModifierFlags = control ? [.control] : [.command]
+        if shift { modifiers.insert(.shift) }
         let event = NSEvent.keyEvent(with: .keyDown, location: .zero,
-            modifierFlags: shift ? [.command, .shift] : [.command], timestamp: 0,
+            modifierFlags: modifiers, timestamp: 0,
             windowNumber: window.windowNumber, context: nil, characters: shift ? key.uppercased() : key,
-            charactersIgnoringModifiers: shift ? key.uppercased() : key, isARepeat: false, keyCode: ["s": 1, "n": 45, "w": 13, "o": 31][key]!)!
+            charactersIgnoringModifiers: shift ? key.uppercased() : key, isARepeat: false, keyCode: ["\u{19}": 48, "\t": 48, "-": 27, "0": 29, "s": 1, "n": 45, "w": 13, "o": 31][key]!)!
         guard app.mainMenu!.performKeyEquivalent(with: event) else {
             print("Failed shortcut", key, shift)
             throw CocoaError(.userCancelled)

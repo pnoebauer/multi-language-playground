@@ -8,7 +8,6 @@ extension Playground {
             entry.target = self
         }
         item("New Tab", #selector(newFile), "n")
-        item("New JavaScript Tab", #selector(newJavaScript), "N")
         item("Open…", #selector(openFile), "o")
         item("Open Examples", #selector(openExamples), "")
         menu.addItem(.separator())
@@ -19,7 +18,6 @@ extension Playground {
     }
 
     @objc func newFile() { workspace.create(); showTabs() }
-    @objc func newJavaScript() { workspace.create("javascript"); showTabs() }
     @objc func openExamples() { workspace.create(example: exampleText); showTabs() }
     @objc func saveFile() { _ = save(workspace.active) }
     @objc func saveAs() { _ = save(workspace.active, asNew: true) }

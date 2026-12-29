@@ -20,6 +20,21 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         FileManager.default.temporaryDirectory.appendingPathComponent($0.uuidString)
     }
 
+    @objc func zoom(_ item: NSMenuItem) { adjustZoom(item.tag) }
+
+    func adjustZoom(_ step: Int) {
+        web.pageZoom = step == 0 ? 1 : min(3, max(0.5, web.pageZoom + Double(step) / 10))
+    }
+
+    @objc func cycleTab(_ item: NSMenuItem) { switchTab(item.tag) }
+
+    func switchTab(_ step: Int) {
+        let count = workspace.tabs.count
+        guard count > 1 else { return }
+        workspace.active = (workspace.active + step + count) % count
+        showTabs()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         let main = NSMenu()
@@ -32,11 +47,38 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                                     ("Copy","copy:","c"), ("Paste","paste:","v"), ("Select All","selectAll:","a")] {
             edit.addItem(withTitle: name, action: Selector(action), keyEquivalent: key)
         }
+        let view = NSMenu(title: "View")
+        menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = view
+        for (name, key, step) in [("Zoom In", "+", 1), ("Zoom Out", "-", -1), ("Actual Size", "0", 0)] {
+            let item = view.addItem(withTitle: name, action: #selector(zoom(_:)), keyEquivalent: key)
+            item.target = self
+            item.tag = step
+        }
         let windows = NSMenu(title: "Window")
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = windows
         windows.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         windows.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "W")
+        for step in [-1, 1] {
+            let name = step == 1 ? "Next Tab" : "Previous Tab"
+            let item = windows.addItem(withTitle: name, action: #selector(cycleTab(_:)), keyEquivalent: step == 1 ? "\t" : "\u{19}")
+            item.keyEquivalentModifierMask = step == 1 ? [.control] : [.control, .shift]
+            item.target = self
+            item.tag = step
+        }
         app.mainMenu = menu
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, event.window === self.window, self.window.attachedSheet == nil else { return event }
+            let mods = event.modifierFlags.intersection([.command, .control, .shift, .option])
+            let key = event.charactersIgnoringModifiers
+            if (mods == .command || mods == [.command, .shift]) && (key == "=" || key == "+") {
+                self.adjustZoom(1)
+            } else if mods == [.command, .shift] && (event.specialKey == .leftArrow || event.specialKey == .rightArrow) {
+                self.switchTab(event.specialKey == .leftArrow ? -1 : 1)
+            } else if (mods == .control || mods == [.control, .shift]) && (key == "-" || key == "_") {
+                self.switchTab(mods.contains(.shift) ? 1 : -1)
+            } else { return event }
+            return nil
+        }
         window.title = title
         window.contentView = web
         window.center()

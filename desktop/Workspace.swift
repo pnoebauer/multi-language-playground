@@ -19,12 +19,12 @@ struct Workspace: Codable {
     var tabs: [Tab] = []
     var active = 0
 
-    mutating func create(_ language: String = "python", example: String? = nil) {
-        let ext = language == "javascript" ? "js" : "py"
+    mutating func create(example: String? = nil) {
+        let ext = "playground"
         var n = 1
         while tabs.contains(where: { $0.name == "Untitled \(n).\(ext)" }) { n += 1 }
         tabs.append(Tab(name: example == nil ? "Untitled \(n).\(ext)" : "Examples.playground",
-                        text: example ?? "", language: language))
+                        text: example ?? ""))
         active = tabs.count - 1
     }
 }
