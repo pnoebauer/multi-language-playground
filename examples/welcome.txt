@@ -30,3 +30,23 @@ count(4);
 // Math.pow(5, 5)
 // [1, 2, 3, 4].map(num => num * 2)
 // Happy coding! 🎉
+
+# [Python]
+# Each next() resumes the generator. A default handles exhaustion.
+def squares(n):
+    for i in range(n):
+        yield i * i
+
+stream = squares(3)
+next(stream)
+list(stream)
+next(stream, "done")
+
+# [JavaScript]
+function* squares(n) {
+    for (let i = 0; i < n; i++) yield i * i;
+}
+const stream = squares(3);
+stream.next();
+[...stream];
+stream.next();

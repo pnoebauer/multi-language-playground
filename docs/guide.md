@@ -6,7 +6,10 @@ Start a section with `# [Python]` or `# [JavaScript]`. Legacy markers such as
 `#%% py` and `#%% js` still work. Code before the first marker uses the initial tab language.
 
 Each language shares its variables across sections within one run.
-A syntax or runtime error stops that section. Subsequent sections still run.
+Both runners resume at the next top-level statement after ordinary runtime errors.
+A failed loop or function call ends at the error. Syntax errors and JavaScript
+declaration failures stop the affected section. Later sections still run.
+Click a code line number to jump to the expression, or a call line number to jump to its caller.
 Each edit starts a fresh run. Each language has a two-second execution
 limit across its sections. Python and JavaScript have separate namespaces.
 JavaScript runs as a script in a Node VM without browser DOM or module imports.
@@ -82,8 +85,10 @@ Generated apps and disk images stay outside Git.
 The app uses macOS WebKit and starts a private loopback server on a
 dynamic port. Quit with Cmd+Q to stop it.
 
-New sessions start with an empty Python tab. Cmd+N creates a Python tab and
-Cmd+Shift+N creates a JavaScript tab. Use Cmd+O to open UTF-8 files, Cmd+S
+In a local build, Cmd+N opens a blank playground. Save as .py, .js or .playground.
+Switch tabs with Ctrl+Tab and Ctrl+Shift+Tab, Cmd+Shift+Left/Right or Ctrl+Minus and Ctrl+Shift+Minus.
+Use View to zoom with Cmd+Plus, Cmd+Minus and Cmd+0 (actual size).
+The v0.1.0 download still uses Cmd+N for Python and Cmd+Shift+N for JavaScript. Use Cmd+O to open UTF-8 files, Cmd+S
 to save, Cmd+Shift+S for Save As, Cmd+W to close a tab, and Cmd+Q to quit.
 New unsaved tabs and .playground files support mixed sections. Saved .py files
 use only Python and .js, .mjs and .cjs files use only JavaScript. Section
