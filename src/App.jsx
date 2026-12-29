@@ -56,7 +56,6 @@ function App({ tab, session, native }) {
 
         if (!synced || target.scrollTop === other.scrollTop) return;
         other.scrollTop = target.scrollTop;
-        if (other.scrollTop !== target.scrollTop) target.scrollTop = other.scrollTop;
     }
 
     const [source, setSource] = useState(tab.text);

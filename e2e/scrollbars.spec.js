@@ -25,10 +25,12 @@ for (const wide of ['output', 'source']) {
 test('editing at the bottom keeps the new result aligned', async ({ page }) => {
     await edit(page, '# [Python]\n' + '\n'.repeat(100) + 'print("x" * 300)');
     await expect(page.locator('.output .cm-line').last()).toContainText('xxxx');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('7*8');
-    await expect(page.locator('.output .cm-line').last()).toHaveText('PY 56');
-    await expectAligned(page);
+    for (const n of [7, 8, 9, 10]) {
+        await page.keyboard.press('Enter');
+        await page.keyboard.type(n + '*8');
+        await expect(page.locator('.output .cm-line').last()).toHaveText('PY ' + n * 8);
+        await expectAligned(page);
+    }
 });
 
 async function expectAligned(page) {
