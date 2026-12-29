@@ -4,7 +4,8 @@ import { EditorView } from '@codemirror/view';
 import { SplitPane } from './editor/SplitPane.jsx';
 import { useOutput } from './output/useOutput.js';
 import { resultHighlights, preserveOutputLines } from './output/resultHighlights.js';
-import { useState, useRef, useMemo } from 'react';
+import { enterTab, navigate, trackCursor } from './editor/navigation.js';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './editor/playgroundLanguage.js';
 
@@ -25,7 +26,19 @@ function App({ tab, session, native }) {
 
     const [editingLine, setEditingLine] = useState(null);
 
-    function onUpdate({ view, selectionSet, focusChanged, docChanged }) {
+    useEffect(() => {
+        function onKey(event) {
+            if (!event.ctrlKey || event.metaKey || event.altKey || event.code !== 'Minus') return;
+            event.preventDefault();
+            navigate(!event.shiftKey, session.tabs, editor.current.view, native);
+        }
+        window.addEventListener('keydown', onKey, true);
+        return () => window.removeEventListener('keydown', onKey, true);
+    }, [session, native]);
+
+    function onUpdate(update) {
+        const { view, selectionSet, focusChanged, docChanged } = update;
+        if (view === editor.current?.view && (selectionSet || docChanged)) trackCursor(tab.id, update);
         if (view === editor.current?.view && (selectionSet || docChanged || focusChanged)) {
             const { doc, selection } = view.state;
             const line = doc.lineAt(selection.main.head).number;
@@ -55,7 +68,7 @@ function App({ tab, session, native }) {
         if (target === left) native?.postMessage({ action: 'scroll', id: tab.id, top: left.scrollTop });
 
         if (!synced || target.scrollTop === other.scrollTop) return;
-        other.scrollTop = target.scrollTop;
+        other.scrollTo({ top: target.scrollTop });
     }
 
     const [source, setSource] = useState(tab.text);
@@ -142,6 +155,7 @@ function App({ tab, session, native }) {
                     onChange={text => update(text, position)}
                     autoFocus={Boolean(native)}
                     onCreateEditor={view => {
+                        enterTab(tab.id, Math.min(tab.cursor ?? 0, view.state.doc.length));
                         if (tab.cursor) view.dispatch({ selection: { anchor: Math.min(tab.cursor, view.state.doc.length) }, scrollIntoView: !tab.scrollTop });
                         if (tab.scrollTop) view.scrollDOM.scrollTop = tab.scrollTop;
                     }}

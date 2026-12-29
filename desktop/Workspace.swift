@@ -111,6 +111,12 @@ extension Playground: WKScriptMessageHandler {
         case "cursor":
             workspace.tabs[index].cursor = data["cursor"] as? Int ?? 0
             scheduleSave()
+        case "navigate":
+            guard let cursor = data["cursor"] as? Int else { return }
+            workspace.tabs[index].cursor = cursor
+            workspace.tabs[index].scrollTop = nil
+            workspace.active = index
+            showTabs()
         case "select": workspace.active = index; showTabs()
         case "close": closeTab(index)
         default: break

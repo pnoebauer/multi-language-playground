@@ -57,6 +57,11 @@ extension Playground {
                     try await check("document.querySelectorAll('.tabs > div').length === 4 && document.querySelector('.current')?.innerText.includes('●') && document.querySelector('.output')?.innerText.includes('42')")
                     try await web.evaluateJavaScript("document.querySelectorAll('.tabs > div button:first-child')[1].click()")
                     try await check("document.querySelector('.source .cm-content')?.innerText.includes('6*7')")
+                    try await web.evaluateJavaScript("window.dispatchEvent(new KeyboardEvent('keydown', {code: 'Minus', ctrlKey: true}))")
+                    try await check("document.querySelector('.source .cm-content')?.innerText.includes('double(21)')")
+                    try await web.evaluateJavaScript("window.dispatchEvent(new KeyboardEvent('keydown', {code: 'Minus', ctrlKey: true, shiftKey: true}))")
+                    try await check("document.querySelector('.source .cm-content')?.innerText.includes('6*7')")
+                    print("PASS back and forward across saved file and draft")
                     print("PASS recovered draft, active tab, saved file and tab switching")
                 }
                 app.terminate(nil)

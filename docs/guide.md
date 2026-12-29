@@ -86,6 +86,7 @@ The app uses macOS WebKit and starts a private loopback server on a
 dynamic port. Quit with Cmd+Q to stop it.
 
 In a local build, Cmd+N opens a blank playground. Save as .py, .js or .playground.
+Use Ctrl+Minus to go back through cursor locations across open tabs and Ctrl+Shift+Minus to go forward.
 Switch tabs with Cmd+Option+Left/Right or Ctrl+Tab and Ctrl+Shift+Tab.
 Use View to zoom with Cmd+Plus, Cmd+Minus and Cmd+0 (actual size).
 The v0.1.0 download still uses Cmd+N for Python and Cmd+Shift+N for JavaScript. Use Cmd+O to open UTF-8 files, Cmd+S
