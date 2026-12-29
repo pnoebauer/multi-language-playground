@@ -13,8 +13,12 @@ function add(line, text, call = line) {
   events.push({ line, call, text });
 }
 
-function reportError(line, text) {
-  events.push({ line, call: line, text, error: true });
+function reportError(error, call, stopped = false) {
+  const match = String(error?.stack).match(/playground\.js:(\d+)/);
+  const line = match ? Number(match[1]) : call;
+  const message = error?.name ? error.name + ': ' + error.message : 'Error: ' + String(error);
+  const text = stopped ? message + ' (section stopped)' : message;
+  events.push({ line, call: stopped ? line : call, text, error: true });
 }
 
 function log(...args) {
@@ -36,15 +40,17 @@ function showExpressions(code, offset) {
   let cursor = 0;
 
   for (const node of ast.body) {
-    if (node.type !== 'ExpressionStatement') continue;
-    if (strict && node.directive) continue;
-    const callee = node.expression?.callee;
-    if (callee?.type === 'MemberExpression' && callee.object?.name === 'console') continue;
-
+    if (node.type.endsWith('Declaration') || (strict && node.directive)) continue;
     const line = node.loc.start.line + offset;
-    const expr = code.slice(node.start, node.end).replace(/;\s*$/, '');
+    let statement = code.slice(node.start, node.end);
+    const callee = node.expression?.callee;
+    const isConsole = callee?.type === 'MemberExpression' && callee.object?.name === 'console';
+    if (node.type === 'ExpressionStatement' && !isConsole) {
+      const expr = statement.replace(/;\s*$/, '');
+      statement = `${recorder}(${line}, (${expr}), ${node.expression.type === 'CallExpression'});`;
+    }
     chunks.push(code.slice(cursor, node.start),
-      `${recorder}(${line}, (${expr}), ${node.expression.type === 'CallExpression'});`);
+      `try { ${statement} } catch (error) { ${recorder}.fail(error, ${line}); }`);
     cursor = node.end;
   }
   chunks.push(code.slice(cursor));
@@ -62,6 +68,8 @@ const context = vm.createContext({
   clearInterval,
 });
 
+context[recorder].fail = reportError;
+
 for (const { code, start } of sections) {
   const offset = start - 1;
   try {
@@ -73,10 +81,9 @@ for (const { code, start } of sections) {
   } catch (error) {
     if (error?.loc) {
       const line = offset + error.loc.line;
-      reportError(line, 'SyntaxError: ' + error.message.replace(/ \(\d+:\d+\)$/, ''));
+      reportError(new SyntaxError(error.message.replace(/ \(\d+:\d+\)$/, '')), line, true);
     } else {
-      const line = String(error?.stack).match(/playground\.js:(\d+)/);
-      reportError(line ? Number(line[1]) : start, error?.name ? error.name + ': ' + error.message : String(error));
+      reportError(error, start, true);
     }
   }
 }

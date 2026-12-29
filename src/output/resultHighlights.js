@@ -4,7 +4,7 @@ import { pythonLanguage } from '@codemirror/lang-python';
 import { Decoration, EditorView } from '@codemirror/view';
 import { highlightCode, highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
-export const errorPattern = /^(?:\w*Error|\w*Exception|Stopped):/;
+export const errorPattern = /^(?:\w*Error|\w*Exception|StopIteration|Stopped):/;
 const languages = { PY: pythonLanguage, JS: javascriptLanguage };
 const labels = {
     PY: Decoration.mark({ class: 'result-label python', attributes: { title: 'Python' } }),

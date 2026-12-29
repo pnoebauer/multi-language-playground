@@ -65,8 +65,27 @@ class ShowExpressions(ast.NodeTransformer):
         return ast.copy_location(ast.Expr(value=call), node)
 
 
+def report_error():
+    exc = sys.exc_info()[1]
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<playground>"]
+    message = str(exc) or ("iterator exhausted" if isinstance(exc, StopIteration) else "")
+    events.append(dict(line=frames[-1].lineno, call=frames[0].lineno,
+                       text=f"{type(exc).__name__}: {message}".rstrip(), error=True))
+
+
+def allow_recovery(tree):
+    for index, stmt in enumerate(tree.body):
+        if index == 0 and ast.get_docstring(tree) is not None:
+            continue
+        if isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+            continue
+        report = ast.Call(ast.Name("<playground.error>", ast.Load()), [], [])
+        handler = ast.ExceptHandler(ast.Name("<playground.exception>", ast.Load()), None, [ast.Expr(report)])
+        tree.body[index] = ast.copy_location(ast.Try([stmt], [handler], [], []), stmt)
+
+
 sections = json.load(sys.stdin)
-scope = {RECORDER: record, "print": tracked_print, "__name__": "__main__"}
+scope = {"<playground.error>": report_error, "<playground.exception>": Exception, RECORDER: record, "print": tracked_print, "__name__": "__main__"}
 
 for section in sections:
     start = section["start"]
@@ -75,7 +94,7 @@ for section in sections:
         tree = ast.parse(section["code"], filename="<playground>")
         ast.increment_lineno(tree, start - 1)
     except SyntaxError as exc:
-        add(start + (exc.lineno or 1) - 1, f"SyntaxError: {exc.msg}", error=True)
+        add(start + (exc.lineno or 1) - 1, f"SyntaxError: {exc.msg} (section stopped)", error=True)
         continue
 
     try:
@@ -83,11 +102,12 @@ for section in sections:
         if ast.get_docstring(tree) is not None:
             record(tree.body[0].lineno, ast.get_docstring(tree, clean=False))
         tree = ShowExpressions(tree).visit(tree)
+        allow_recovery(tree)
         ast.fix_missing_locations(tree)
         with contextlib.redirect_stderr(stderr_buffer):
             exec(compile(tree, "<playground>", "exec"), scope, scope)
     except SyntaxError as exc:
-        add(exc.lineno or start, f"SyntaxError: {exc.msg}", error=True)
+        add(exc.lineno or start, f"SyntaxError: {exc.msg} (section stopped)", error=True)
     except BaseException as exc:
         tb = traceback.extract_tb(exc.__traceback__)
         line = next(
