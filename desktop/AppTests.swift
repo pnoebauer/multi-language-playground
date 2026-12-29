@@ -39,9 +39,11 @@ extension Playground {
                     try shortcut("n")
                     try await check("document.querySelectorAll('.tabs > div').length === 3")
                     try shortcut("n")
-                    try shortcut("\t", control: true)
+                    try await check("document.querySelectorAll('.tabs > div').length === 4")
+                    try shortcut("\u{F703}", option: true)
+                    try await check("document.querySelectorAll('.tabs [aria-pressed=true]').length === 1 && document.querySelector('.tabs > div:first-child.current') !== null")
                     guard workspace.active == 0 else { print("Next tab", workspace.active); throw CocoaError(.userCancelled) }
-                    try shortcut("\u{19}", shift: true, control: true)
+                    try shortcut("\u{F702}", option: true)
                     guard workspace.active == 3 else { print("Previous tab", workspace.active); throw CocoaError(.userCancelled) }
                     try shortcut("-")
                     guard web.pageZoom < 1 else { throw CocoaError(.userCancelled) }
@@ -79,13 +81,13 @@ extension Playground {
         throw CocoaError(.validationMissingMandatoryProperty)
     }
 
-    private func shortcut(_ key: String, shift: Bool = false, control: Bool = false) throws {
-        var modifiers: NSEvent.ModifierFlags = control ? [.control] : [.command]
+    private func shortcut(_ key: String, shift: Bool = false, option: Bool = false) throws {
+        var modifiers: NSEvent.ModifierFlags = option ? [.command, .option, .function, .numericPad] : [.command]
         if shift { modifiers.insert(.shift) }
         let event = NSEvent.keyEvent(with: .keyDown, location: .zero,
             modifierFlags: modifiers, timestamp: 0,
             windowNumber: window.windowNumber, context: nil, characters: shift ? key.uppercased() : key,
-            charactersIgnoringModifiers: shift ? key.uppercased() : key, isARepeat: false, keyCode: ["\u{19}": 48, "\t": 48, "-": 27, "0": 29, "s": 1, "n": 45, "w": 13, "o": 31][key]!)!
+            charactersIgnoringModifiers: shift ? key.uppercased() : key, isARepeat: false, keyCode: ["\u{F702}": 123, "\u{F703}": 124, "-": 27, "0": 29, "s": 1, "n": 45, "w": 13, "o": 31][key]!)!
         guard app.mainMenu!.performKeyEquivalent(with: event) else {
             print("Failed shortcut", key, shift)
             throw CocoaError(.userCancelled)

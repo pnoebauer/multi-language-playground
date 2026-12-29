@@ -60,8 +60,10 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         windows.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "W")
         for step in [-1, 1] {
             let name = step == 1 ? "Next Tab" : "Previous Tab"
-            let item = windows.addItem(withTitle: name, action: #selector(cycleTab(_:)), keyEquivalent: step == 1 ? "\t" : "\u{19}")
-            item.keyEquivalentModifierMask = step == 1 ? [.control] : [.control, .shift]
+            let arrow = step == 1 ? NSRightArrowFunctionKey : NSLeftArrowFunctionKey
+            let item = windows.addItem(withTitle: name, action: #selector(cycleTab(_:)),
+                                       keyEquivalent: String(UnicodeScalar(arrow)!))
+            item.keyEquivalentModifierMask = [.command, .option]
             item.target = self
             item.tag = step
         }
@@ -72,10 +74,8 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             let key = event.charactersIgnoringModifiers
             if (mods == .command || mods == [.command, .shift]) && (key == "=" || key == "+") {
                 self.adjustZoom(1)
-            } else if mods == [.command, .shift] && (event.specialKey == .leftArrow || event.specialKey == .rightArrow) {
-                self.switchTab(event.specialKey == .leftArrow ? -1 : 1)
-            } else if (mods == .control || mods == [.control, .shift]) && (key == "-" || key == "_") {
-                self.switchTab(mods.contains(.shift) ? 1 : -1)
+            } else if (mods == .control || mods == [.control, .shift]) && (key == "\t" || key == "\u{19}") {
+                self.switchTab(mods.contains(.shift) ? -1 : 1)
             } else { return event }
             return nil
         }
