@@ -82,7 +82,10 @@ main .cm-scroller {
   line-height: 1.5;
 }
 
+.output .cm-cursorLayer { display: none; }
+
 .output .cm-content {
+  caret-color: transparent;
   color: var(--text);
   padding-inline: 1ch;
 }

@@ -428,3 +428,16 @@ test('the global disclosure reflects partially expanded results', async ({ page,
     await collapse.click();
     await expect(page.locator('.output .output-details')).toHaveCount(0);
 });
+
+test('focused output hides its caret and still allows selection', async ({ page, appURL }) => {
+    await page.goto(appURL);
+    await edit(page, '6 * 7');
+    const output = page.locator('.output .cm-content');
+    await expect(output).toContainText('42');
+    await output.click();
+    await expect(output).toBeFocused();
+    await expect(page.locator('.output .cm-cursor')).toBeHidden();
+    await expect(output).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    await page.keyboard.press('ControlOrMeta+a');
+    expect(await page.evaluate(() => window.getSelection().toString())).toContain('42');
+});
