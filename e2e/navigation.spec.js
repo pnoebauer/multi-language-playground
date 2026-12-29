@@ -41,3 +41,26 @@ test('history returns to the right line across Python and JavaScript tabs', asyn
     await page.keyboard.press('Control+Shift+Minus');
     await expect(active).toHaveText('7');
 });
+
+test('new tabs overflow horizontally without moving the editor', async ({ page, appURL }) => {
+    await page.addInitScript(() => {
+        const tabs = [];
+        window.webkit = { messageHandlers: { workspace: {
+            postMessage({ action }) {
+                if (action !== 'ready' && action !== 'new') return;
+                const id = String(tabs.length);
+                tabs.push({ id, name: 'Untitled ' + id + '.playground', text: '', language: 'python' });
+                window.showWorkspace({ tabs, active: tabs.length - 1 });
+            },
+        } } };
+    });
+    await page.goto(appURL);
+    const top = async () => (await page.locator('main').boundingBox()).y;
+    const initial = await top();
+    for (let i = 0; i < 9; i++) await page.getByRole('button', { name: 'New tab' }).click();
+    const tabs = page.locator('.tabs');
+    expect(await tabs.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await tabs.evaluate(el => el.scrollHeight === el.clientHeight)).toBe(true);
+    expect(await top()).toBe(initial);
+    await expect(page.locator('.tabs .current')).toBeInViewport();
+});
