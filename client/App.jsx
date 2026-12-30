@@ -9,9 +9,9 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './lib/playgroundLanguage.js';
 
+import { Toolbar } from './components/Toolbar.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import './App.css';
-
 
 const outputExtensions = [
     resultHighlights, preserveOutputLines, linkedLine,
@@ -113,32 +113,18 @@ function App({ tab, session, native }) {
     return (
         <>
             {native && <Tabs session={session} native={native} dirty={source !== tab.saved} />}
-            <header>
-                <h1>Multi-language Playground</h1>
-                <span className="hint">Runs automatically as you type.</span>
-                <label className="output-title">
-                    Output by
-                    <select title="Source line shows where a value was printed. Call site shows where the function was called. Direct expressions stay in place."
-                        value={position} onChange={event => update(source, event.target.value)}>
-                        <option value="line">Source line</option>
-                        <option value="call">Call site</option>
-                    </select>
-                </label>
-                <button className="group-action"
-                    title={expandable.length ? undefined : 'Expansion requires multiple results on one line.'}
-                    disabled={!expandable.length}
-                    onClick={() => setExpanded(new Set(allExpanded ? [] : expandable))}>
-                    <span aria-hidden={allExpanded}>Expand all results</span>
-                    <span aria-hidden={!allExpanded}>Collapse all results</span>
-                </button>
-                <label className="sync">
-                    <input type="checkbox" checked={synced} onChange={event => {
-                        if (event.target.checked) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
-                        setSynced(event.target.checked);
-                    }} />
-                    Sync scrolling
-                </label>
-            </header>
+            <Toolbar
+                position={position}
+                onPosition={mode => update(source, mode)}
+                canExpand={expandable.length > 0}
+                allExpanded={allExpanded}
+                onExpand={() => setExpanded(new Set(allExpanded ? [] : expandable))}
+                synced={synced}
+                onSync={enabled => {
+                    if (enabled) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
+                    setSynced(enabled);
+                }}
+            />
 
             <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}
                 onResize={width => native?.postMessage({ action: 'resize', id: tab.id, width })}

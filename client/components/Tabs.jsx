@@ -1,3 +1,4 @@
+import './Tabs.css';
 export function Tabs({ session, native, dirty }) {
     return <nav className="tabs" aria-label="Open files">
         {session.tabs.map((tab, index) => {

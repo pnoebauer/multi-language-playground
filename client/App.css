@@ -4,67 +4,6 @@
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: calc(var(--space) / 2) var(--space);
-  padding: clamp(0.5rem, 2vi, 1rem) var(--space);
-  border-block-end: thin solid var(--border);
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.output-title {
-  margin-inline-start: auto;
-  display: flex;
-  align-items: center;
-  gap: .4em;
-}
-
-.output-title select, .group-action {
-  font: inherit;
-  color: var(--text);
-  background: var(--workspace);
-  border: thin solid var(--border);
-  border-radius: .35em;
-  padding: .25em .5em;
-  cursor: pointer;
-}
-
-main {
-  display: grid;
-  grid-template: minmax(0, 1fr) / var(--split) 0 minmax(0, 1fr);
-}
-
-.source, .output {
-  min-inline-size: 0;
-  overflow: hidden;
-}
-
-.divider {
-  inline-size: 0.875rem;
-  justify-self: center;
-  cursor: col-resize;
-  touch-action: none;
-  z-index: 1;
-}
-
-.divider:is(:hover, :active, :focus-visible) {
-  background: color-mix(in srgb, var(--focus) 25%, transparent);
-}
-
-.divider:focus-visible {
-  outline: thin solid var(--focus);
-}
-
 .output {
   border-inline-start: thin solid var(--border);
 }
@@ -164,48 +103,9 @@ main .output .linked-line.cm-run-error {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
-.tabs, .tabs > div {
-  display: flex;
-  background: var(--surface);
-}
-
-.tabs {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-.tabs::-webkit-scrollbar { display: none; }
-.tabs > div { border-inline-end: thin solid var(--border); }
-.tabs .current { background: var(--workspace); box-shadow: inset 0 .15em var(--focus); }
-.tabs button {
-  color: var(--muted);
-  background: transparent;
-  font: inherit;
-  font-size: .875rem;
-  padding: .7em .9em;
-  border: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.tabs button:hover, .tabs .current button { color: var(--text); }
-.tabs button:hover { background: var(--border); }
-
 .source.synced .cm-scroller::-webkit-scrollbar:vertical {
   width: 0;
 }
-
-.sync {
-  display: flex;
-  align-items: center;
-}
-.sync { gap: .35em; cursor: pointer; }
-.sync input { accent-color: var(--focus); margin: 0; }
-
-.group-action { display: grid; }
-.group-action span { grid-area: 1 / 1; }
-.group-action [aria-hidden="true"] { visibility: hidden; }
-.group-action:enabled:hover { background: var(--border); }
-.group-action:disabled { color: var(--muted); cursor: default; }
 
 .output-summary {
   color: var(--focus);

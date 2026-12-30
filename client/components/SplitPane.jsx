@@ -1,3 +1,4 @@
+import './SplitPane.css';
 import { useState } from 'react';
 
 const minWidth = 15;

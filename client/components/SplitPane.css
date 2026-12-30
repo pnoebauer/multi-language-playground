@@ -1,0 +1,25 @@
+main {
+  display: grid;
+  grid-template: minmax(0, 1fr) / var(--split) 0 minmax(0, 1fr);
+}
+
+.source, .output {
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.divider {
+  inline-size: 0.875rem;
+  justify-self: center;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.divider:is(:hover, :active, :focus-visible) {
+  background: color-mix(in srgb, var(--focus) 25%, transparent);
+}
+
+.divider:focus-visible {
+  outline: thin solid var(--focus);
+}
