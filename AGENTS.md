@@ -17,7 +17,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 4. client/hooks submits edits. client/lib/formatOutput.js groups events by source line or call site. Changing modes moves results
    without changing link wording or targets. Preserve individual iteration selection,
    independent scrolling and matching row heights when synced.
-5. desktop/ hosts WKWebView in Swift and serves built assets with a private local Node
+5. desktop/Sources hosts WKWebView in Swift and serves built assets with a private local Node
    server. Preserve unsaved drafts, cursor, scroll, output mode and active tab on restore.
 
 ## Work and verify
