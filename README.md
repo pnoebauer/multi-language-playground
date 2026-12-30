@@ -45,4 +45,4 @@ The build is locally signed and has not been notarized by Apple.
 To build from source with Xcode Command Line Tools and `uv` installed, run `npm run app` after
 `npm ci`. Open `dist-mac/Multi-language Playground.app`.
 
-[Mac installation](docs/guide.md#macos-app) · [Keyboard shortcuts](docs/guide.md#sections) · [More examples](examples/) · [Testing](TESTING.md)
+[Mac installation](docs/guide.md#macos-app) · [Keyboard shortcuts](docs/guide.md#sections) · [More examples](examples/) · [Testing](docs/testing.md)

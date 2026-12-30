@@ -1,6 +1,6 @@
 # Testing
 
-Follow the [local setup](README.md#run-locally) through the Python dependency
+Follow the [local setup](../README.md#run-locally) through the Python dependency
 installation, then run `npx playwright install --only-shell chromium` once.
 Use `npm run check` to run lint, Node tests and Playwright. The GitHub
 Actions workflow runs the same checks on pushes and pull requests.
@@ -17,7 +17,7 @@ release chunk sizes separately, use `npm run build`. This writes to `dist/`.
 
 ## Mac app
 
-On Apple silicon, follow the [build instructions](docs/guide.md#build-from-source-apple-silicon)
+On Apple silicon, follow the [build instructions](guide.md#build-from-source-apple-silicon)
 and run `npm run test:app`. The native checks use a temporary session and
 exercise Python and JavaScript execution, saving, reopening, recovery and both
 output modes. They run without taking focus. They do not test Gatekeeper or

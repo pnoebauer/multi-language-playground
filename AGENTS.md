@@ -1,0 +1,33 @@
+# Multi-language Playground
+
+A local React and CodeMirror editor runs trusted Python and JavaScript on each edit.
+Opening or restoring a file can execute it with the user's permissions. Keep execution
+local, preserve host and origin checks, and never expose the runner on a public host.
+
+## Follow an edit
+
+1. src/main.jsx mounts App for the active tab. The browser starts empty unless
+   ?examples is set. The Mac shell supplies tabs through the workspace message bridge.
+2. src/editor handles language switching, completion, formatting and navigation.
+   src/sections.js parses mixed # [Python] and # [JavaScript] sections for both
+   editor and server. Preserve original line numbers and single-language file handling.
+3. server.js accepts POST /run, /run/assist and /run/format. runners/ executes each
+   language separately with shared state across its sections in one run. intelligence/
+   provides completion and formatting. Keep execution limits and failure reporting.
+4. src/output groups events by source line or call site. Changing modes moves results
+   without changing link wording or targets. Preserve individual iteration selection,
+   independent scrolling and matching row heights when synced.
+5. desktop/ hosts WKWebView in Swift and serves built assets with a private local Node
+   server. Preserve unsaved drafts, cursor, scroll, output mode and active tab on restore.
+
+## Work and verify
+
+- Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
+  then .venv/bin/python -m pip install -r requirements.txt. npm start runs Vite and the API.
+- Keep pure logic independent of React. Colocate unit tests and component styles.
+  Keep changes focused and verify each before committing.
+- npm test runs Node tests. Install Chromium with npx playwright install --only-shell chromium.
+  npm run check adds lint and browser tests. Review e2e/snapshots visually before updating.
+- npm run build checks the production bundle. On Apple silicon with uv and Xcode command
+  line tools, npm run app builds into dist-mac/. npm run test:app uses isolated sessions.
+  Never test against personal drafts or commit builds, DMGs or local environments.

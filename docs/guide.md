@@ -46,7 +46,7 @@ The browser needs the API even when the editor loads successfully.
 - `server.js` handles POST /run and launches the two interpreters in `runners/`.
 - `test/` and `e2e/` cover the execution pipeline and browser respectively.
 
-See [Testing](../TESTING.md) for setup and snapshot review.
+See [Testing](testing.md) for setup and snapshot review.
 
 ## macOS app
 
