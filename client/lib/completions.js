@@ -1,3 +1,4 @@
+import { postJson } from './api.js';
 import { language, syntaxTree } from '@codemirror/language';
 import { ifNotIn } from '@codemirror/autocomplete';
 import { StateEffect, StateField } from '@codemirror/state';
@@ -6,17 +7,11 @@ import { EditorView, showTooltip } from '@codemirror/view';
 async function assist(state, pos, signature, signal) {
     try {
         const parser = state.facet(language)?.parser;
-        const response = await fetch('./run/assist', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                source: state.sliceDoc(0, pos), signature,
-                mixed: parser?.mixed,
-                language: parser?.initial ?? 'python',
-            }),
-            signal,
-        });
-        return response.ok ? await response.json() : [];
+        return await postJson('./run/assist', {
+            source: state.sliceDoc(0, pos), signature,
+            mixed: parser?.mixed,
+            language: parser?.initial ?? 'python',
+        }, signal);
     } catch {
         return [];
     }

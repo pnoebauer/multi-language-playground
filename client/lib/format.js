@@ -1,3 +1,4 @@
+import { postJson } from './api.js';
 import { EditorView } from '@codemirror/view';
 import { Prec, Text } from '@codemirror/state';
 import { isolateHistory } from '@codemirror/commands';
@@ -6,13 +7,7 @@ import { openLintPanel, setDiagnostics } from '@codemirror/lint';
 async function formatDocument(view, language, mixed) {
     const { doc, selection } = view.state;
     try {
-        const response = await fetch('./run/format', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ source: doc.toString(), language, mixed }),
-        });
-        const { text, error } = await response.json();
-        if (!response.ok) throw new Error(error);
+        const { text } = await postJson('./run/format', { source: doc.toString(), language, mixed });
         if (view.state.doc !== doc || text === doc.toString()) return;
         const cursor = doc.lineAt(selection.main.head);
         const formatted = Text.of(text.split('\n'));
