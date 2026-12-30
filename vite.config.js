@@ -24,10 +24,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [
-            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// },
-            { name: 'editor', test: /node_modules\/@codemirror\/(view|state|language)\// },
-          ],
+          groups: [{ name: 'editor', test: /@codemirror\/(view|state|language|commands)\// }],
         },
       },
     },
