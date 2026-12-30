@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatOutput } from '../src/output/useOutput.js';
+import { formatOutput } from './useOutput.js';
 
 test('results preserve blank rows, repeated values and compact labels', () => {
     const data = {

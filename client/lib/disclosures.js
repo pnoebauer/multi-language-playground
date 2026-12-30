@@ -1,4 +1,4 @@
-import { linkedLine } from '../editor/linkedLine.js';
+import { linkedLine } from './linkedLine.js';
 import { errorPattern, renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 

@@ -6,15 +6,15 @@ local, preserve host and origin checks, and never expose the runner on a public 
 
 ## Follow an edit
 
-1. src/main.jsx mounts App for the active tab. The browser starts empty unless
+1. client/main.jsx mounts App for the active tab. The browser starts empty unless
    ?examples is set. The Mac shell supplies tabs through the workspace message bridge.
-2. src/editor handles language switching, completion, formatting and navigation.
+2. client/lib handles language switching, completion, formatting and navigation.
    shared/sections.js parses mixed # [Python] and # [JavaScript] sections for both
    editor and server. Preserve original line numbers and single-language file handling.
 3. server/server.js accepts POST /run, /run/assist and /run/format. server/runners/ executes each
    language separately with shared state across its sections in one run. server/intelligence/
    provides completion and formatting. Keep execution limits and failure reporting.
-4. src/output groups events by source line or call site. Changing modes moves results
+4. client/hooks groups events by source line or call site. Changing modes moves results
    without changing link wording or targets. Preserve individual iteration selection,
    independent scrolling and matching row heights when synced.
 5. desktop/ hosts WKWebView in Swift and serves built assets with a private local Node

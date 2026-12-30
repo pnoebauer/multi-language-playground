@@ -1,15 +1,15 @@
-import { disclosures } from './output/disclosures.js';
-import { linkedLine, linkSelection } from './editor/linkedLine.js';
+import { disclosures } from './lib/disclosures.js';
+import { linkedLine, linkSelection } from './lib/linkedLine.js';
 import { EditorView } from '@codemirror/view';
-import { SplitPane } from './editor/SplitPane.jsx';
-import { useOutput } from './output/useOutput.js';
-import { resultHighlights, preserveOutputLines } from './output/resultHighlights.js';
-import { enterTab, navigate, trackCursor } from './editor/navigation.js';
+import { SplitPane } from './components/SplitPane.jsx';
+import { useOutput } from './hooks/useOutput.js';
+import { resultHighlights, preserveOutputLines } from './lib/resultHighlights.js';
+import { enterTab, navigate, trackCursor } from './lib/navigation.js';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
-import { editorExtensions } from './editor/playgroundLanguage.js';
+import { editorExtensions } from './lib/playgroundLanguage.js';
 
-import { Tabs } from './Tabs.jsx';
+import { Tabs } from './components/Tabs.jsx';
 import './App.css';
 
 
