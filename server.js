@@ -1,6 +1,6 @@
 import { formatDocument } from './intelligence/format.js';
 import { analyze } from './intelligence/index.js';
-import { splitMixedSource } from './src/sections.js';
+import { splitMixedSource } from './shared/sections.js';
 import process from 'node:process';
 import http from 'node:http';
 import path from 'node:path';

@@ -7,7 +7,7 @@ import { acceptCompletion, autocompletion } from '@codemirror/autocomplete';
 import { isolateHistory } from '@codemirror/commands';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
-import { languageOf, markerPattern, sectionLanguage } from '../sections.js';
+import { languageOf, markerPattern, sectionLanguage } from '../../shared/sections.js';
 import { defineLanguageFacet, indentNodeProp, Language, languageDataProp } from '@codemirror/language';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { python, pythonLanguage } from '@codemirror/lang-python';

@@ -42,7 +42,7 @@ The browser needs the API even when the editor loads successfully.
 - `src/App.jsx` connects the editor, output and scroll synchronization.
 - `src/editor/` contains the section parser, shortcuts and split pane.
 - `src/output/` submits edits, formats rows and highlights values.
-- `src/sections.js` shares marker syntax between the editor and API.
+- `shared/sections.js` shares marker syntax between the editor and API.
 - `server.js` handles POST /run and launches the two interpreters in `runners/`.
 - `test/` and `e2e/` cover the execution pipeline and browser respectively.
 

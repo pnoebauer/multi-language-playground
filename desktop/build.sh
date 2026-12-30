@@ -6,7 +6,7 @@ stage=$(mktemp -d dist-mac/build.XXXXXX)
 name="Multi-language Playground.app"
 app="$stage/$name"
 resources="$app/Contents/Resources"
-mkdir -p "$app/Contents/MacOS" "$resources/src" "$resources/desktop"
+mkdir -p "$app/Contents/MacOS" "$resources/shared" "$resources/desktop"
 npm run build -- --base ./
 uv python install 3.13 --install-dir dist-mac/runtime --no-bin
 ditto dist-mac/runtime/cpython-3.13-macos-aarch64-none/ "$resources/.venv"
@@ -14,7 +14,7 @@ uv pip install --target "$resources/.venv/lib/python3.13/site-packages" --python
 cp "$(command -v node)" "$resources/node"
 cp desktop/server.js "$resources/desktop/"
 cp server.js package*.json "$resources/"
-cp src/sections.js "$resources/src/"
+cp shared/sections.js "$resources/shared/"
 cp -R runners intelligence dist "$resources/"
 npm ci --prefix "$resources" --omit=dev --ignore-scripts --no-audit --no-fund
 icons="$stage/Playground.iconset"

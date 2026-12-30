@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { format } from 'prettier';
-import { splitMixedSource } from '../src/sections.js';
+import { splitMixedSource } from '../shared/sections.js';
 
 function formatPython(code) {
     const python = fileURLToPath(new URL('../.venv/bin/python', import.meta.url));

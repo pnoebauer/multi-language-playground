@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { sectionLanguage } from '../src/sections.js';
+import { sectionLanguage } from '../shared/sections.js';
 import { javascript } from './javascript.js';
 
 function python(source, signature) {

@@ -9,7 +9,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 1. src/main.jsx mounts App for the active tab. The browser starts empty unless
    ?examples is set. The Mac shell supplies tabs through the workspace message bridge.
 2. src/editor handles language switching, completion, formatting and navigation.
-   src/sections.js parses mixed # [Python] and # [JavaScript] sections for both
+   shared/sections.js parses mixed # [Python] and # [JavaScript] sections for both
    editor and server. Preserve original line numbers and single-language file handling.
 3. server.js accepts POST /run, /run/assist and /run/format. runners/ executes each
    language separately with shared state across its sections in one run. intelligence/
