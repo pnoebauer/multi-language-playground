@@ -1,7 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { once } from 'node:events';
 import { createServer } from 'vite';
-import { server } from '../server.js';
+import { server } from '../server/server.js';
 
 export const test = base.extend({
     appURL: [async ({ browserName }, provide) => {

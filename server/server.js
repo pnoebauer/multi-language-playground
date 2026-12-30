@@ -1,6 +1,6 @@
 import { formatDocument } from './intelligence/format.js';
 import { analyze } from './intelligence/index.js';
-import { splitMixedSource } from './shared/sections.js';
+import { splitMixedSource } from '../shared/sections.js';
 import process from 'node:process';
 import http from 'node:http';
 import path from 'node:path';
@@ -125,7 +125,7 @@ export const server = http.createServer((req, res) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (process.argv.includes('--desktop')) {
-        const { startDesktop } = await import('./desktop/server.js');
+        const { startDesktop } = await import('../desktop/server.js');
         startDesktop(handleRequest);
     } else {
         server.listen(4173, '127.0.0.1', () => {

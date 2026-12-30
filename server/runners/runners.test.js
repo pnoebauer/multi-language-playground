@@ -12,7 +12,7 @@ function byLine(stdout) {
 function execute(language, sections) {
     const python = language === 'python';
     const stdout = execFileSync(python ? 'python3' : process.execPath,
-        [python ? 'runners/python.py' : 'runners/javascript.js'],
+        [python ? 'server/runners/python.py' : 'server/runners/javascript.js'],
         { input: JSON.stringify(sections), timeout: 5000 });
     return byLine(stdout);
 }

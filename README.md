@@ -29,7 +29,7 @@ git clone https://github.com/pnoebauer/multi-language-playground.git
 cd multi-language-playground
 npm ci
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r server/requirements.txt
 npm start
 ```
 

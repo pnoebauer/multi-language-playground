@@ -1,10 +1,10 @@
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { format } from 'prettier';
-import { splitMixedSource } from '../shared/sections.js';
+import { splitMixedSource } from '../../shared/sections.js';
 
 function formatPython(code) {
-    const python = fileURLToPath(new URL('../.venv/bin/python', import.meta.url));
+    const python = fileURLToPath(new URL('../../.venv/bin/python', import.meta.url));
     return new Promise((resolve, reject) => {
         const child = execFile(python, ['-I', '-m', 'black', '--quiet', '-'], { timeout: 5000 },
             (error, stdout) => error ? reject(error) : resolve(stdout));

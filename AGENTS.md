@@ -11,8 +11,8 @@ local, preserve host and origin checks, and never expose the runner on a public 
 2. src/editor handles language switching, completion, formatting and navigation.
    shared/sections.js parses mixed # [Python] and # [JavaScript] sections for both
    editor and server. Preserve original line numbers and single-language file handling.
-3. server.js accepts POST /run, /run/assist and /run/format. runners/ executes each
-   language separately with shared state across its sections in one run. intelligence/
+3. server/server.js accepts POST /run, /run/assist and /run/format. server/runners/ executes each
+   language separately with shared state across its sections in one run. server/intelligence/
    provides completion and formatting. Keep execution limits and failure reporting.
 4. src/output groups events by source line or call site. Changing modes moves results
    without changing link wording or targets. Preserve individual iteration selection,
@@ -23,7 +23,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 ## Work and verify
 
 - Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
-  then .venv/bin/python -m pip install -r requirements.txt. npm start runs Vite and the API.
+  then .venv/bin/python -m pip install -r server/requirements.txt. npm start runs Vite and the API.
 - Keep pure logic independent of React. Colocate unit tests and component styles.
   Keep changes focused and verify each before committing.
 - npm test runs Node tests. Install Chromium with npx playwright install --only-shell chromium.

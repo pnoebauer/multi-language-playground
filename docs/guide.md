@@ -43,7 +43,7 @@ The browser needs the API even when the editor loads successfully.
 - `src/editor/` contains the section parser, shortcuts and split pane.
 - `src/output/` submits edits, formats rows and highlights values.
 - `shared/sections.js` shares marker syntax between the editor and API.
-- `server.js` handles POST /run and launches the two interpreters in `runners/`.
+- `server/server.js` handles POST /run and launches the two interpreters in `server/runners/`.
 - `test/` and `e2e/` cover the execution pipeline and browser respectively.
 
 See [Testing](testing.md) for setup and snapshot review.

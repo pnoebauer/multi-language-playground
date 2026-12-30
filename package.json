@@ -11,7 +11,7 @@
     "test": "node --test",
     "test:e2e": "playwright test e2e",
     "check": "npm run lint && npm test && npm run test:e2e",
-    "runner": "node --watch server.js",
+    "runner": "node --watch server/server.js",
     "start": "concurrently -k -n runner,dev \"npm run runner\" \"npm run dev\"",
     "app": "bash desktop/build.sh",
     "app:examples": "open -n \"dist-mac/Multi-language Playground.app\" --args --examples",
