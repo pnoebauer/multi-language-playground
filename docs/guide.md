@@ -38,6 +38,7 @@ After `npm run build`, `npm run preview` serves the built editor with the same A
 
 For standalone API testing only, `npm run runner` listens on loopback.
 Set `RUNNER_PORT` to override its default of 4173.
+For a custom Jedi and Black environment, set `PLAYGROUND_TOOLS_PYTHON` to its Python executable. The default is `.venv/bin/python`. This does not change the interpreter used for playground code.
 
 ## Code map
 
