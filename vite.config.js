@@ -1,11 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { localApi } from './server/server.js'
+
+function mountApi({ middlewares }) {
+  middlewares.use(localApi)
+}
 
 export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'rerun-on-interpreter-change',
+      name: 'playground',
+      configureServer: mountApi,
+      configurePreviewServer: mountApi,
       handleHotUpdate({ file, server }) {
         if (!file.endsWith('/runners/python.py') && !file.endsWith('/runners/javascript.js')) return
         server.ws.send({ type: 'custom', event: 'playground:rerun' })
@@ -27,8 +34,5 @@ export default defineConfig({
   },
   server: {
     watch: { ignored: ['**/dist-mac/**'] },
-    proxy: {
-      '/run': { target: 'http://127.0.0.1:4173', changeOrigin: false },
-    },
   },
 })

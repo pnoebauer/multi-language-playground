@@ -1,23 +1,17 @@
 import { test as base, expect } from '@playwright/test';
-import { once } from 'node:events';
 import { createServer } from 'vite';
-import { server } from '../server/server.js';
 
 export const test = base.extend({
     appURL: [async ({ browserName }, provide) => {
-        server.listen(0, '127.0.0.1');
-        await once(server, 'listening');
-        const runner = 'http://127.0.0.1:' + server.address().port;
         const app = await createServer({
             cacheDir: 'node_modules/.vite-e2e-' + browserName,
-            server: { host: '127.0.0.1', port: 0, proxy: { '/run': { target: runner, changeOrigin: false } } },
+            server: { host: '127.0.0.1', port: 0 },
         });
         try {
             await app.listen();
             await provide(app.resolvedUrls.local[0]);
         } finally {
             await app.close();
-            server.close();
         }
     }, { scope: 'worker' }],
 });

@@ -92,7 +92,7 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         let root = Bundle.main.resourceURL!
         host.executableURL = root.appendingPathComponent("node")
-        host.arguments = [root.appendingPathComponent("server/server.js").path, "--desktop"]
+        host.arguments = [root.appendingPathComponent("desktop/server.js").path]
         host.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = root.path + "/.venv/bin:/usr/bin:/bin"

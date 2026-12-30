@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { server } from './server.js';
+import { createServer } from 'node:http';
+import { localApi } from './server.js';
+
+const server = createServer(localApi);
 
 function byLine(stdout) {
     const rows = {};

@@ -34,7 +34,7 @@ npm start
 ```
 
 Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173).
-Reloading clears browser edits. Stop both services with Ctrl+C.
+Reloading clears browser edits. Stop Vite with Ctrl+C.
 
 ## Mac app
 

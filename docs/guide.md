@@ -31,10 +31,13 @@ spaces inside a Python block.
 
 ## Development
 
-`npm start` runs the editor and the local API together. Stop both with Ctrl+C.
-For separate terminals use `npm run dev` and `npm run runner`.
-If requests fail, check both processes and make sure port 4173 is available.
-The browser needs the API even when the editor loads successfully.
+Run `npm start` or `npm run dev`. Vite serves the editor and the local execution
+API on one port. Use `npm start -- --port 5180` to choose a different port.
+Edits to either runner rerun the current document. Stop Vite with Ctrl+C.
+After `npm run build`, `npm run preview` serves the built editor with the same API.
+
+For standalone API testing only, `npm run runner` listens on loopback.
+Set `RUNNER_PORT` to override its default of 4173.
 
 ## Code map
 
