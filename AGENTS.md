@@ -24,6 +24,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 
 - Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
   then .venv/bin/python -m pip install -r server/requirements.txt. npm start serves the editor and API together via Vite middleware.
+- Only server runtime modules belong in dependencies. Vite bundles client libraries from devDependencies. The Mac build installs production dependencies only.
 - Keep pure logic independent of React. Colocate unit tests and component styles.
   Keep changes focused and verify each before committing.
 - npm test runs Node tests. Install Chromium with npx playwright install --only-shell chromium.
