@@ -30,8 +30,8 @@ and switching output modes work without a running development server.
 
 ## Reviewing snapshots
 
-Open [Python](e2e/snapshots/python.png), [JavaScript](e2e/snapshots/javascript.png)
-or [mixed](e2e/snapshots/mixed.png) to review the code and results side by side.
+Open [Python](../e2e/snapshots/python.png), [JavaScript](../e2e/snapshots/javascript.png)
+or [mixed](../e2e/snapshots/mixed.png) to review the code and results side by side.
 
 On macOS, Playwright compares the rendered app with those three PNGs.
 For intentional changes run
