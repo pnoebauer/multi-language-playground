@@ -41,7 +41,7 @@ The browser needs the API even when the editor loads successfully.
 - `examples/batch.txt` is the editable starter and the input for snapshot tests.
 - `client/App.jsx` connects the editor, output and scroll synchronization.
 - `client/lib/` contains CodeMirror extensions and shortcuts.
-- `client/hooks/` submits edits, formats rows and highlights values.
+- `client/hooks/` submits edits. `client/lib/formatOutput.js` groups results.
 - `shared/sections.js` shares marker syntax between the editor and API.
 - `server/server.js` handles POST /run and launches the two interpreters in `server/runners/`.
 - Colocated tests and `e2e/` cover the execution pipeline and browser respectively.

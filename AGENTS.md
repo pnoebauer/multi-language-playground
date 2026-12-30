@@ -14,7 +14,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 3. server/server.js accepts POST /run, /run/assist and /run/format. server/runners/ executes each
    language separately with shared state across its sections in one run. server/intelligence/
    provides completion and formatting. Keep execution limits and failure reporting.
-4. client/hooks groups events by source line or call site. Changing modes moves results
+4. client/hooks submits edits. client/lib/formatOutput.js groups events by source line or call site. Changing modes moves results
    without changing link wording or targets. Preserve individual iteration selection,
    independent scrolling and matching row heights when synced.
 5. desktop/ hosts WKWebView in Swift and serves built assets with a private local Node
