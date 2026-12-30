@@ -18,3 +18,23 @@ test('results preserve blank rows, repeated values and compact labels', () => {
 test('runner errors keep their language and do not displace later rows', () => {
     assert.equal(formatOutput('#%% py\nx', { python: { error: 'timeout' } }).text, 'PY  Error: timeout\n');
 });
+
+const source = 'def greet(name):\n    print(name)\ngreet("Ada")\ngreet("Lin")';
+const greetings = { python: { stdout: JSON.stringify({ events: [
+    { line: 2, call: 3, text: 'Ada' },
+    { line: 2, call: 4, text: 'Lin' },
+] }) } };
+
+test('source grouping retains both call targets in execution order', () => {
+    const { groups } = formatOutput(source, greetings, 'line');
+    assert.deepEqual(groups.get(2).parts.map(part => part.origin), [3, 4]);
+});
+
+test('each call group links back to the same print statement', () => {
+    const { groups } = formatOutput(source, greetings, 'call');
+    assert.deepEqual([...groups.keys()], [3, 4]);
+    for (const group of groups.values()) {
+        assert.equal(group.parts[0].source, 2);
+        assert.equal(group.parts[0].origin, 2);
+    }
+});
