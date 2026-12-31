@@ -33,3 +33,17 @@ test('a slow earlier run cannot replace the latest result', async ({ page }) => 
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(page.locator('#root')).toHaveText('PY 5');
 });
+
+for (const [language, label] of [['python', 'PY'], ['javascript', 'JS']]) {
+    test(language + ' displays one error prefix when execution is unavailable', async ({ page }) => {
+        await page.route('**/run', route => route.fulfill({ status: 503, json: { error: 'Runner unavailable' } }));
+        await page.evaluate(async language => {
+            const { useOutput } = await import('/client/hooks/useOutput.js');
+            function Results() {
+                return useOutput('1 + 1', 'line', language, new Set(), null, false).text;
+            }
+            window.mount(Results);
+        }, language);
+        await expect(page.locator('#root')).toHaveText(label + ' Error: Runner unavailable');
+    });
+}

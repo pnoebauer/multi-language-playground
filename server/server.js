@@ -53,7 +53,7 @@ function runProcess(command, args, sections) {
 
         const timer = setTimeout(() => {
             child.kill('SIGKILL');
-            finish({ error: `Stopped: execution exceeded ${RUN_TIMEOUT_MS} ms.` });
+            finish({ error: `execution exceeded ${RUN_TIMEOUT_MS} ms.` });
         }, RUN_TIMEOUT_MS);
 
         child.stdin.on('error', error => finish({ error: error.message }));

@@ -20,7 +20,7 @@ export function useOutput(source, position, language, expanded, editingLine, mix
                 const data = await runCode({ source, language, mixed }, signal);
                 if (!signal.aborted) setResult({ source, data });
             } catch (error) {
-                if (!signal.aborted) setResult({ source, error: 'Error: ' + error.message });
+                if (!signal.aborted) setResult({ source, error: error.message });
             }
         }
         run();

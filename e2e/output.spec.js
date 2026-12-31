@@ -498,7 +498,7 @@ for (const [language, first, slow, ok, failed] of [
         const timeout = rows.last();
         for (const mode of ['line', 'call']) {
             await page.getByRole('combobox').selectOption(mode);
-            await expect(timeout).toContainText(failed + ' Error: Stopped: execution exceeded');
+            await expect(timeout).toContainText(failed + ' Error: execution exceeded');
             await expect(success).toHaveText(ok + ' 42');
             await timeout.getByRole('button', { name: 'Code line ' + lines.split('\n').length }).click();
             await expect(page.locator('.source .cm-activeLine')).toHaveText(slow);
