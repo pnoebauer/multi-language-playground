@@ -3,7 +3,7 @@ import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { localApi } from './server.js';
+import { localApi } from '../server.js';
 
 const server = createServer(localApi);
 

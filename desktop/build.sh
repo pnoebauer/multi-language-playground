@@ -15,7 +15,7 @@ cp "$(command -v node)" "$resources/node"
 cp desktop/server.js "$resources/desktop/"
 cp package*.json "$resources/"
 cp shared/sections.js "$resources/shared/"
-rsync -a --exclude="*.test.js" server "$resources/"
+rsync -a --exclude=__tests__ server "$resources/"
 cp -R dist "$resources/"
 npm ci --prefix "$resources" --omit=dev --ignore-scripts --no-audit --no-fund
 icons="$stage/Playground.iconset"
