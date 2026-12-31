@@ -1,10 +1,9 @@
 import { disclosures } from './lib/disclosures.js';
 import { linkedLine, linkSelection } from './lib/linkedLine.js';
-import { EditorView } from '@codemirror/view';
+import { OutputPanel } from './components/OutputPanel.jsx';
 import { useOutput } from './hooks/useOutput.js';
-import { resultHighlights, preserveOutputLines } from './lib/resultHighlights.js';
 import { createNavigation } from './lib/navigation.js';
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './lib/playgroundLanguage.js';
 
@@ -12,11 +11,6 @@ import { SplitPane } from './components/SplitPane.jsx';
 import { Toolbar } from './components/Toolbar.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import './App.css';
-
-const outputExtensions = [
-    preserveOutputLines, linkedLine,
-    EditorView.contentAttributes.of({ tabindex: '0' }),
-];
 
 function App({ session, native }) {
     const [navigation] = useState(createNavigation);
@@ -96,26 +90,21 @@ function Playground({ tab, session, native, navigation }) {
     const sourceExtensions = useMemo(() => [
         ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
     ], [base, groups, expanded, synced]);
-    const resultExtensions = useMemo(() => [
-        ...outputExtensions, resultHighlights(groups), disclosures(groups, expanded, line => setExpanded(previous => {
-            const next = new Set(previous);
-            if (!next.delete(line)) next.add(line);
-            return next;
-        })),
-    ], [groups, expanded]);
 
-    function revealSource(event) {
-        const value = event.target.closest('[data-source], [data-jump]')
-            ?? event.target.closest('.output-details > div')?.querySelector('[data-source]');
-        if (!value || (!value.matches('button') && !window.getSelection().isCollapsed)) return;
-        const view = editor.current.view;
-        const line = Number(value.dataset.jump ?? value.dataset.source);
-        if (!line || line > view.state.doc.lines) return;
+    const toggle = useCallback(line => setExpanded(previous => {
+        const next = new Set(previous);
+        if (!next.delete(line)) next.add(line);
+        return next;
+    }), []);
+
+    function revealSource(line, result) {
+        const view = editor.current?.view;
+        if (!view || line < 1 || line > view.state.doc.lines) return;
         const { from, to } = view.state.doc.line(line);
         view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
         view.focus();
-        clickedResult.current = { line: Number(value.dataset.row), part: Number(value.dataset.part) };
-        linkSelection(view, results.current.view, clickedResult.current);
+        clickedResult.current = result;
+        linkSelection(view, results.current?.view, result);
     }
 
     function update(text, mode) {
@@ -161,20 +150,8 @@ function Playground({ tab, session, native, navigation }) {
                     }}
                 />
             } right={
-                <CodeMirror
-                    ref={results}
-                    onClick={revealSource}
-                    onUpdate={onUpdate}
-                    className="output"
-                    aria-label="Output"
-                    extensions={resultExtensions}
-                    value={text}
-                    height="100%"
-                    theme="dark"
-                    editable={false}
-                    readOnly
-                    basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false }}
-                />
+                <OutputPanel ref={results} text={text} groups={groups} expanded={expanded}
+                    onToggle={toggle} onReveal={revealSource} onUpdate={onUpdate} />
             } />
         </>
     );
