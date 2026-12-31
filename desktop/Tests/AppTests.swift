@@ -24,6 +24,10 @@ extension Playground {
                     }
                     print("PASS examples, source and call grouping, expand and collapse")
                 } else if workspace.tabs.count == 1 {
+                    checkFileLanguages()
+                    checkNewTabNames()
+                    try checkWorkspaceRecovery()
+                    print("PASS unique tab names and unsaved workspace recovery")
                     try await check("document.querySelector('.source .cm-content')?.innerText.trim() === ''")
                     typeCode("6*7")
                     try await check("document.querySelector('.output')?.innerText.includes('42')")
