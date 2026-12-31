@@ -8,7 +8,7 @@ test('changing the output mode preserves the active draft when notifying the Mac
         const native = { postMessage(message) {
             if (message.action === 'edit') window.lastEdit = message;
         } };
-        window.mount(App, { tab, session: { active: 0, tabs: [tab] }, native });
+        window.mount(App, { session: { active: 0, tabs: [tab] }, native });
     });
 
     await page.getByRole('combobox', { name: 'Output by' }).selectOption({ label: 'Call site' });

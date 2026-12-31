@@ -10,9 +10,8 @@ import welcome from '../examples/welcome.txt?raw';
 const root = createRoot(document.getElementById('root'));
 const native = window.webkit?.messageHandlers?.workspace;
 function render(session) {
-    const tab = session.tabs[session.active];
     root.render(<StrictMode>
-        <App key={tab.id} tab={tab} session={session} native={native} />
+        <App session={session} native={native} />
     </StrictMode>);
 }
 

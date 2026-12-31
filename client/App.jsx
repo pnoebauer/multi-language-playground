@@ -3,7 +3,7 @@ import { linkedLine, linkSelection } from './lib/linkedLine.js';
 import { EditorView } from '@codemirror/view';
 import { useOutput } from './hooks/useOutput.js';
 import { resultHighlights, preserveOutputLines } from './lib/resultHighlights.js';
-import { enterTab, navigate, trackCursor } from './lib/navigation.js';
+import { createNavigation } from './lib/navigation.js';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './lib/playgroundLanguage.js';
@@ -18,7 +18,14 @@ const outputExtensions = [
     EditorView.contentAttributes.of({ tabindex: '0' }),
 ];
 
-function App({ tab, session, native }) {
+function App({ session, native }) {
+    const [navigation] = useState(createNavigation);
+    const tab = session.tabs[session.active];
+    return <Playground key={tab.id} tab={tab} session={session} native={native} navigation={navigation} />;
+}
+
+function Playground({ tab, session, native, navigation }) {
+    const { enterTab, navigate, trackCursor } = navigation;
 
     const editor = useRef(null);
     const results = useRef(null);
@@ -34,7 +41,7 @@ function App({ tab, session, native }) {
         }
         window.addEventListener('keydown', onKey, true);
         return () => window.removeEventListener('keydown', onKey, true);
-    }, [session, native]);
+    }, [session, native, navigate]);
 
     function onUpdate(update) {
         const { view, selectionSet, focusChanged, docChanged } = update;
