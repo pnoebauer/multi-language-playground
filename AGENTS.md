@@ -25,10 +25,12 @@ local, preserve host and origin checks, and never expose the runner on a public 
 - Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
   then .venv/bin/python -m pip install -r server/requirements.txt. npm start serves the editor and API together via Vite middleware.
 - Only server runtime modules belong in dependencies. Vite bundles client libraries from devDependencies. The Mac build installs production dependencies only.
-- Keep pure logic independent of React. Colocate unit tests and component styles.
+- Keep pure logic independent of React. Put focused behavior tests in the feature’s __tests__/ directory.
+  Cover each source module and explain exceptions. Keep component styles beside the UI.
   Keep changes focused and verify each before committing.
-- npm test runs Node tests. Install Chromium with npx playwright install --only-shell chromium.
-  npm run check adds lint and browser tests. Review e2e/snapshots visually before updating.
+- Install Chromium with npx playwright install --only-shell chromium.
+  npm test runs Node and browser units. See docs/testing.md for test locations.
+  npm run check adds lint and end-to-end tests. Review e2e/snapshots visually before updating.
 - npm run build checks the production bundle. On Apple silicon with uv and Xcode command
   line tools, npm run app builds into dist-mac/. npm run test:app uses isolated sessions.
   Never test against personal drafts or commit builds, DMGs or local environments.

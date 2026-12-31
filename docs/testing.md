@@ -8,9 +8,29 @@ Actions workflow runs the same checks on pushes and pull requests.
 | Command | Scope |
 | --- | --- |
 | `npm run lint` | JavaScript and JSX |
-| `npm test` | Section parsing, formatting, interpreter processes and HTTP requests |
+| `npm test` | Node tests plus isolated client tests in headless Chromium |
+| `node --test` | Library, parser, runner, server and language tool checks |
+| `npx playwright test --project=browser` | Client units that need React, CodeMirror or browser events |
 | `npm run test:e2e` | Chromium with an isolated Vite dev server and real loopback API |
 | `npx playwright test e2e/parity.spec.js` | Standalone versus mixed rendering |
+
+## Where tests live
+
+- Look in a feature’s `__tests__/` for the matching source filename.
+  For example, `node --test client/lib/__tests__/format.test.js` checks that
+  a late formatter reply cannot erase newer typing.
+- `*.test.js` runs in Node. `client/**/*.spec.js` loads a unit in a browser
+  using `client/__tests__/unit.html`. The app and startup specs exercise their
+  immediate dependencies with a simulated Mac bridge.
+- `e2e/` runs the assembled playground. Keep expected PNGs in `e2e/snapshots/`.
+  Playwright writes temporary results and failure screenshots to the ignored
+  `e2e/test-results/` directory. CI collects PNGs there.
+- `desktop/Tests/` covers the Mac shell, files, workspace and private server.
+  The language runners and Python tools are tested through their process interfaces.
+
+Name each test for one observable outcome. Use representative inputs, and
+assert what should remain true if the implementation changes. Keep layout
+checks in the browser and session checks in the isolated Mac test workspace.
 
 No running development services or production build are required. To inspect
 release chunk sizes separately, use `npm run build`. This writes to `dist/`.
@@ -33,9 +53,14 @@ and switching output modes work without a running development server.
 Open [Python](../e2e/snapshots/python.png), [JavaScript](../e2e/snapshots/javascript.png)
 or [mixed](../e2e/snapshots/mixed.png) to review the code and results side by side.
 
-On macOS, Playwright compares the rendered app with those three PNGs.
+Compare [expanded source lines](../e2e/snapshots/expanded-source.png) and
+[expanded call sites](../e2e/snapshots/expanded-call.png). The same greetings
+move between the print statements and their callers. Both links must still
+point to the same lines.
+
+On macOS, Playwright compares the rendered app with all five PNGs.
 For intentional changes run
-`npx playwright test e2e/parity.spec.js --update-snapshots` on macOS,
+`npx playwright test e2e/parity.spec.js e2e/disclosures.spec.js --update-snapshots` on macOS,
 inspect the images and rerun without the update flag.
 
 Linux CI uploads its own screenshots as `playground-screenshots` because
