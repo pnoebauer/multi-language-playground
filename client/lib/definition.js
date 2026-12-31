@@ -1,7 +1,7 @@
 import { syntaxTree } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
 
-function definition(state, pos) {
+export function definition(state, pos) {
     const tree = syntaxTree(state);
     const name = tree.resolveInner(pos, 1);
     if (name.name !== 'VariableName' || name.parent.name !== 'CallExpression') return;

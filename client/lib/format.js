@@ -4,7 +4,7 @@ import { Prec, Text } from '@codemirror/state';
 import { isolateHistory } from '@codemirror/commands';
 import { openLintPanel, setDiagnostics } from '@codemirror/lint';
 
-async function formatDocument(view, language, mixed) {
+export async function formatDocument(view, language, mixed) {
     const { doc, selection } = view.state;
     try {
         const { text } = await postJson('./run/format', { source: doc.toString(), language, mixed });

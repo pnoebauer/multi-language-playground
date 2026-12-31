@@ -2,7 +2,7 @@ import { pythonLanguage } from '@codemirror/lang-python';
 import { javascriptLanguage } from '@codemirror/lang-javascript';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playgroundLanguage } from './playgroundLanguage.js';
+import { playgroundLanguage } from '../playgroundLanguage.js';
 
 for (const [marker, language, code] of [
     ['py', pythonLanguage, 'def twice(x): return x * 2'],
