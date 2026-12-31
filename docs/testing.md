@@ -38,7 +38,9 @@ release chunk sizes separately, use `npm run build`. This writes to `dist/`.
 ## Mac app
 
 On Apple silicon, follow the [build instructions](guide.md#build-from-source-apple-silicon)
-and run `npm run test:app`. The native checks use a temporary session and
+and run `npm run test:app`. This clones the built bundle into a temporary
+directory, compiles the test executable there and signs the copy locally.
+The production executable excludes the Swift tests. The checks use a temporary session and
 exercise Python and JavaScript execution, saving, reopening, recovery and both
 output modes. They run without taking focus. They do not test Gatekeeper or
 the real file picker.

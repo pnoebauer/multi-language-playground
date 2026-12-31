@@ -6,17 +6,21 @@ local, preserve host and origin checks, and never expose the runner on a public 
 
 ## Follow an edit
 
-1. client/main.jsx mounts App for the active tab. The browser starts empty unless
-   ?examples is set. The Mac shell supplies tabs through the workspace message bridge.
+1. client/main.jsx mounts App. The browser starts empty unless ?examples is set.
+   The Mac shell supplies tabs through the workspace message bridge. App owns navigation
+   history across tabs. Playground remounts for each active tab and coordinates
+   CodeEditor and OutputPanel. Each pane owns its CodeMirror setup and styles.
 2. client/lib handles language switching, completion, formatting and navigation.
    shared/sections.js parses mixed # [Python] and # [JavaScript] sections for both
    editor and server. Preserve original line numbers and single-language file handling.
 3. server/server.js accepts POST /run, /run/assist and /run/format. server/runners/ executes each
    language separately with shared state across its sections in one run. server/intelligence/
    provides completion and formatting. Keep execution limits and failure reporting.
-4. client/hooks submits edits. client/lib/formatOutput.js groups events by source line or call site. Changing modes moves results
-   without changing link wording or targets. Preserve individual iteration selection,
-   independent scrolling and matching row heights when synced.
+4. useOutput submits edits through client/lib/api.js, which decodes runner events.
+   formatOutput.js groups results and links by source line or call site. Use the event's
+   error flag for highlighting. Changing modes moves results without changing link wording
+   or targets. Preserve individual iteration selection. useScrollSync coordinates scrolling
+   while disclosures.js supplies matching spacers only when synced.
 5. desktop/Sources hosts WKWebView in Swift and serves built assets with a private local Node
    server. Preserve unsaved drafts, cursor, scroll, output mode and active tab on restore.
 
