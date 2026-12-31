@@ -86,7 +86,9 @@ extension Playground: WKScriptMessageHandler {
                     workspace.create(example: examples ? exampleText : nil)
                 }
                 showTabs()
+                #if TESTING
                 if testFolder != nil { runTests() }
+                #endif
             } catch {
                 NSAlert(error: error).runModal()
                 app.terminate(nil)

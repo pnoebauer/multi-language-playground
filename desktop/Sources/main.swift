@@ -16,9 +16,14 @@ final class Playground: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var exampleText: String?
     var pendingSave: Timer?
     let examples = CommandLine.arguments.contains("--examples")
+    #if TESTING
     let testFolder = ProcessInfo.processInfo.environment["PLAYGROUND_TEST_ID"].flatMap(UUID.init(uuidString:)).map {
         FileManager.default.temporaryDirectory.appendingPathComponent($0.uuidString)
     }
+
+    #else
+    let testFolder: URL? = nil
+    #endif
 
     @objc func zoom(_ item: NSMenuItem) { adjustZoom(item.tag) }
 
