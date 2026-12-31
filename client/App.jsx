@@ -1,6 +1,7 @@
 import { CodeEditor } from './components/CodeEditor.jsx';
 import { linkSelection } from './lib/linkedLine.js';
 import { OutputPanel } from './components/OutputPanel.jsx';
+import { useScrollSync } from './hooks/useScrollSync.js';
 import { useOutput } from './hooks/useOutput.js';
 import { createNavigation } from './lib/navigation.js';
 import { useCallback, useEffect, useState, useRef } from 'react';
@@ -22,6 +23,8 @@ function Playground({ tab, session, native, navigation }) {
     const results = useRef(null);
     const clickedResult = useRef(null);
 
+    const { synced, toggleSync, syncScroll, alignOutput } = useScrollSync(editor, results,
+        top => native?.postMessage({ action: 'scroll', id: tab.id, top }));
     const [editingLine, setEditingLine] = useState(null);
 
     useEffect(() => {
@@ -55,25 +58,6 @@ function Playground({ tab, session, native, navigation }) {
             if (selectionSet || docChanged || (view === results.current?.view && view.hasFocus)) clickedResult.current = null;
             queueMicrotask(() => linkSelection(editor.current?.view, results.current?.view, clickedResult.current));
         }
-    }
-
-    const [synced, setSynced] = useState(true);
-
-    function alignOutput() {
-        const left = editor.current?.view?.scrollDOM;
-        const right = results.current?.view?.scrollDOM;
-        if (left && right) right.scrollTop = left.scrollTop;
-    }
-
-    function syncScroll({ target }) {
-        const left = editor.current?.view?.scrollDOM;
-        const right = results.current?.view?.scrollDOM;
-        const other = target === left ? right : target === right ? left : null;
-        if (!other) return;
-        if (target === left) native?.postMessage({ action: 'scroll', id: tab.id, top: left.scrollTop });
-
-        if (!synced || target.scrollTop === other.scrollTop) return;
-        other.scrollTo({ top: target.scrollTop });
     }
 
     const [source, setSource] = useState(tab.text);
@@ -115,10 +99,7 @@ function Playground({ tab, session, native, navigation }) {
                 allExpanded={allExpanded}
                 onExpand={() => setExpanded(new Set(allExpanded ? [] : expandable))}
                 synced={synced}
-                onSync={enabled => {
-                    if (enabled) alignOutput();
-                    setSynced(enabled);
-                }}
+                onSync={toggleSync}
             />
 
             <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}
