@@ -62,3 +62,16 @@ test('a runner failure stays visible even while editing the first line', () => {
     const { text } = formatOutput('slow()', failure, 'line', new Set(), 1);
     assert.equal(text, 'PY  Error: timeout');
 });
+
+test('collapsed greetings list both callers once beside the shared print', () => {
+    const { groups } = formatOutput(source, greetings);
+    const [first] = groups.get(2).parts;
+    assert.equal(first.reference.label, 'Code line 2 · Call line 3, 4');
+});
+
+test('expanding greetings pairs each name with its own caller', () => {
+    const { groups } = formatOutput(source, greetings, 'line', new Set([2]));
+    const [ada, lin] = groups.get(2).parts;
+    assert.equal(ada.reference.label, 'Code line 2 · Call line 3');
+    assert.equal(lin.reference.label, 'Code line 2 · Call line 4');
+});

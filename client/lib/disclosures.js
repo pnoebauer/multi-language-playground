@@ -3,32 +3,18 @@ import { linkedLine } from './linkedLine.js';
 import { renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
-function reference(group, index, line, collapsed = false) {
-    const { parts, position } = group;
-    const { origin } = parts[index];
-    if (index && origin === parts[index - 1].origin) return null;
-    let end = index + 1;
-    while (end < parts.length && parts[end].origin === origin) end++;
-    const values = collapsed ? parts : parts.slice(index, end);
-    const origins = [...new Set(values.map(part => part.origin ?? line))];
-    const code = position === 'call' ? origins : [line];
-    const call = position === 'call' ? [line] : origins;
-    const targets = [['Code line ', code]];
-    if (origins.length > 1 || origins[0] !== line) targets.push(['Call line ', call]);
-    const label = targets.map(([prefix, numbers]) => prefix + numbers.join(', ')).join(' · ');
-    const width = collapsed ? values.map(part => part.value).join(valueSeparator).length
-        : group.valueWidth;
-    return { targets, attributes: {
+function referenceAttributes({ label, rows, width }) {
+    return {
         'data-reference': label,
-        style: `--rows: ${collapsed ? 1 : values.length}; --value-width: ${width}ch`,
-    } };
+        style: `--rows: ${rows}; --value-width: ${width}ch`,
+    };
 }
 
 class References extends WidgetType {
     constructor(ref, line, part) {
         super();
         this.targets = ref.targets;
-        this.label = ref.attributes['data-reference'];
+        this.label = ref.label;
         this.line = line;
         this.part = part;
     }
@@ -121,7 +107,7 @@ class Details extends WidgetType {
         for (let i = 1; i < parts.length; i++) {
             const part = parts[i];
             const row = document.createElement('div');
-            if (this.group.position === 'line' && part.origin !== parts[i - 1].origin) {
+            if (part.call !== parts[i - 1].call) {
                 row.classList.add('new-call');
             }
             if (!this.spacer) {
@@ -131,8 +117,8 @@ class Details extends WidgetType {
                 result.dataset.row = this.line;
                 result.dataset.part = i;
                 if (i === this.selected) row.classList.add('linked-line');
-                const ref = reference(this.group, i, this.line);
-                for (const [name, value] of Object.entries(ref?.attributes ?? {})) {
+                const ref = part.reference;
+                for (const [name, value] of Object.entries(ref ? referenceAttributes(ref) : {})) {
                     row.setAttribute(name, value);
                 }
                 renderOutputValue(result, this.group.language, part);
@@ -155,8 +141,8 @@ export function disclosures(groups, expanded, toggle) {
             const { from, to } = doc.line(line);
             const open = expanded.has(line) && group.parts.length > 1;
             if (toggle) {
-                const ref = reference(group, 0, line, !open);
-                marks.push(Decoration.line({ attributes: ref.attributes }).range(from));
+                const ref = group.parts[0].reference;
+                marks.push(Decoration.line({ attributes: referenceAttributes(ref) }).range(from));
                 const widget = new References(ref, line, 0);
                 marks.push(Decoration.widget({ widget, side: 1 }).range(to));
                 let start = from + group.prefix.length;
