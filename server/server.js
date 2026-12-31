@@ -12,7 +12,9 @@ const MAX_BODY = 1_000_000;
 const RUN_TIMEOUT_MS = 2000;
 
 function runProcess(command, args, sections) {
-    if (!sections.length) return null;
+    const first = sections.find(section => section.lines.some(line => line.trim()));
+    if (!first) return null;
+    const startLine = first.start + first.lines.findIndex(line => line.trim());
     return new Promise((resolve) => {
         // Keep the result protocol on fd 3, separate from stdout writes by user code.
         const child = spawn(command, [...args, '3'], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
@@ -25,7 +27,7 @@ function runProcess(command, args, sections) {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
-            resolve(result);
+            resolve({ ...result, startLine });
         };
 
         child.stdio[3].setEncoding('utf8');
@@ -42,7 +44,7 @@ function runProcess(command, args, sections) {
             if (!stdout) return finish({ stdout: response });
             try {
                 const { events } = JSON.parse(response);
-                events.push({ line: sections[0].start, text: stdout });
+                events.push({ line: startLine, text: stdout });
                 finish({ stdout: JSON.stringify({ events }) });
             } catch {
                 finish({ error: 'Runner returned invalid results.' });

@@ -26,7 +26,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
     for (const [language, result] of [['PY', data.python], ['JS', data.javascript]]) {
         if (!result) continue;
         const entries = result.error
-            ? [{ line: 1, error: true, text: 'Error: ' + result.error }]
+            ? [{ line: result.startLine ?? 1, error: true, text: 'Error: ' + result.error }]
             : result.events;
         for (const entry of entries) {
             if (!result.error && entry.error && entry.line === editingLine) continue;

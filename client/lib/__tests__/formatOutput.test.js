@@ -12,13 +12,13 @@ slow()
 # [JavaScript]
 6 * 7`;
     const results = {
-        python: { error: 'timeout' },
+        python: { error: 'timeout', startLine: 2 },
         javascript: printed({ line: 4, text: '42' }),
     };
 
     const { text } = formatOutput(source, results);
 
-    assert.deepEqual(text.split('\n'), ['PY  Error: timeout', '', '', 'JS  42']);
+    assert.deepEqual(text.split('\n'), ['', 'PY  Error: timeout', '', 'JS  42']);
 });
 
 test('a multiline print with a blank line still counts as one output', () => {

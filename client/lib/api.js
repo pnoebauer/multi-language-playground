@@ -7,7 +7,7 @@ export async function runCode(input, signal) {
             if (!Array.isArray(events)) throw new TypeError();
             results[language] = { events };
         } catch {
-            results[language] = { error: 'Runner returned invalid results.' };
+            results[language] = { error: 'Runner returned invalid results.', startLine: result.startLine };
         }
     }
     return results;

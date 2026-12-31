@@ -484,3 +484,24 @@ for (const [language, print, fail] of [
         await expect(results.filter({ hasText: 'OutOfStock: empty' })).toHaveClass(/cm-run-error/);
     });
 }
+
+for (const [language, first, slow, ok, failed] of [
+    ['JavaScript', '6 * 7', 'setInterval(() => {}, 1000);', 'PY', 'JS'],
+    ['Python', '# [JavaScript]\n6 * 7;', 'import time; time.sleep(5)', 'JS', 'PY'],
+]) {
+    test(language + ' timeout stays with its own section in both output modes', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        const lines = [first, '# [' + language + ']', '', slow].join('\n');
+        await edit(page, lines);
+        const rows = page.locator('.output .cm-line');
+        const success = rows.nth(first.split('\n').length - 1);
+        const timeout = rows.last();
+        for (const mode of ['line', 'call']) {
+            await page.getByRole('combobox').selectOption(mode);
+            await expect(timeout).toContainText(failed + ' Error: Stopped: execution exceeded');
+            await expect(success).toHaveText(ok + ' 42');
+            await timeout.getByRole('button', { name: 'Code line ' + lines.split('\n').length }).click();
+            await expect(page.locator('.source .cm-activeLine')).toHaveText(slow);
+        }
+    });
+}
