@@ -38,27 +38,25 @@ function Playground({ tab, session, native, navigation }) {
         return () => window.removeEventListener('keydown', onKey, true);
     }, [session, native, navigate]);
 
-    function onUpdate(update) {
+    const onUpdate = useCallback(update => {
         const { view, selectionSet, focusChanged, docChanged } = update;
-        if (view === editor.current?.view && (selectionSet || docChanged)) trackCursor(tab.id, update);
-        if (view === editor.current?.view && (selectionSet || docChanged || focusChanged)) {
-            const { doc, selection } = view.state;
-            const line = doc.lineAt(selection.main.head).number;
+        if (!selectionSet && !focusChanged && !docChanged) return;
+
+        const isOutput = view === results.current?.view;
+        if (view === editor.current?.view) {
+            if (selectionSet || docChanged) trackCursor(tab.id, update);
+            const cursor = view.state.selection.main.head;
+            if (selectionSet) native?.postMessage({ action: 'cursor', id: tab.id, cursor });
+
+            const line = view.state.doc.lineAt(cursor).number;
             if (!view.hasFocus) setEditingLine(null);
             else if (docChanged) setEditingLine(line);
             else setEditingLine(previous => previous === line ? line : null);
         }
-        if (native && selectionSet && view === editor.current?.view) {
-            native.postMessage({ action: 'cursor', id: tab.id, cursor: view.state.selection.main.head });
-        }
-        if (docChanged && view === results.current?.view) {
-            if (synced) alignOutput();
-        }
-        if (selectionSet || focusChanged || docChanged) {
-            if (selectionSet || docChanged || (view === results.current?.view && view.hasFocus)) clickedResult.current = null;
-            queueMicrotask(() => linkSelection(editor.current?.view, results.current?.view, clickedResult.current));
-        }
-    }
+        if (isOutput && docChanged && synced) alignOutput();
+        if (selectionSet || docChanged || (isOutput && view.hasFocus)) clickedResult.current = null;
+        linkSelection(editor.current?.view, results.current?.view, clickedResult.current);
+    }, [alignOutput, native, synced, tab.id, trackCursor]);
 
     const [source, setSource] = useState(tab.text);
     const [position, setPosition] = useState(tab.position ?? 'line');
