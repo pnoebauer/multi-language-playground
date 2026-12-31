@@ -37,7 +37,8 @@ function Playground({ tab, session, native, navigation }) {
         function onKey(event) {
             if (!event.ctrlKey || event.metaKey || event.altKey || event.code !== 'Minus') return;
             event.preventDefault();
-            navigate(!event.shiftKey, session.tabs, editor.current.view, native);
+            const view = editor.current?.view;
+            if (view) navigate(!event.shiftKey, session.tabs, view, native);
         }
         window.addEventListener('keydown', onKey, true);
         return () => window.removeEventListener('keydown', onKey, true);
@@ -57,7 +58,7 @@ function Playground({ tab, session, native, navigation }) {
             native.postMessage({ action: 'cursor', id: tab.id, cursor: view.state.selection.main.head });
         }
         if (docChanged && view === results.current?.view) {
-            syncScroll({ target: editor.current?.view?.scrollDOM });
+            if (synced) alignOutput();
         }
         if (selectionSet || focusChanged || docChanged) {
             if (selectionSet || docChanged || (view === results.current?.view && view.hasFocus)) clickedResult.current = null;
@@ -66,6 +67,12 @@ function Playground({ tab, session, native, navigation }) {
     }
 
     const [synced, setSynced] = useState(true);
+
+    function alignOutput() {
+        const left = editor.current?.view?.scrollDOM;
+        const right = results.current?.view?.scrollDOM;
+        if (left && right) right.scrollTop = left.scrollTop;
+    }
 
     function syncScroll({ target }) {
         const left = editor.current?.view?.scrollDOM;
@@ -128,7 +135,7 @@ function Playground({ tab, session, native, navigation }) {
                 onExpand={() => setExpanded(new Set(allExpanded ? [] : expandable))}
                 synced={synced}
                 onSync={enabled => {
-                    if (enabled) results.current.view.scrollDOM.scrollTop = editor.current.view.scrollDOM.scrollTop;
+                    if (enabled) alignOutput();
                     setSynced(enabled);
                 }}
             />
