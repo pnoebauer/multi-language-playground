@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-/test-results/
+/e2e/test-results/
 /playwright-report/
 /.venv/
 /dist-mac/

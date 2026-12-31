@@ -1,0 +1,20 @@
+<!doctype html>
+<base href="/">
+<div id="root"></div>
+<script type="module">
+  import { createElement } from 'react';
+  import { createRoot } from 'react-dom/client';
+  import { EditorView } from '@codemirror/view';
+  import { playgroundLanguage } from '/client/lib/playgroundLanguage.js';
+
+  const parent = document.getElementById('root');
+  window.editor = (doc, extension) => {
+    window.view = new EditorView({ parent, doc, extensions: [playgroundLanguage, extension] });
+  };
+  window.mount = (component, props) => {
+    const root = createRoot(parent);
+    window.rerender = next => root.render(createElement(component, next));
+    window.rerender(props);
+    return root;
+  };
+</script>
