@@ -1,12 +1,9 @@
-import { disclosures } from './lib/disclosures.js';
-import { linkedLine, linkSelection } from './lib/linkedLine.js';
+import { CodeEditor } from './components/CodeEditor.jsx';
+import { linkSelection } from './lib/linkedLine.js';
 import { OutputPanel } from './components/OutputPanel.jsx';
 import { useOutput } from './hooks/useOutput.js';
 import { createNavigation } from './lib/navigation.js';
-import { useCallback, useEffect, useState, useRef, useMemo } from 'react';
-import CodeMirror from '@uiw/react-codemirror';
-import { editorExtensions } from './lib/playgroundLanguage.js';
-
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { SplitPane } from './components/SplitPane.jsx';
 import { Toolbar } from './components/Toolbar.jsx';
 import { Tabs } from './components/Tabs.jsx';
@@ -86,11 +83,6 @@ function Playground({ tab, session, native, navigation }) {
     const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine, mixed);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
     const allExpanded = expandable.length > 0 && expandable.every(line => expanded.has(line));
-    const base = useMemo(() => editorExtensions(tab.language, mixed), [tab.language, mixed]);
-    const sourceExtensions = useMemo(() => [
-        ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
-    ], [base, groups, expanded, synced]);
-
     const toggle = useCallback(line => setExpanded(previous => {
         const next = new Set(previous);
         if (!next.delete(line)) next.add(line);
@@ -132,27 +124,15 @@ function Playground({ tab, session, native, navigation }) {
             <SplitPane onScrollCapture={syncScroll} initialWidth={tab.split}
                 onResize={width => native?.postMessage({ action: 'resize', id: tab.id, width })}
                 left={
-                <CodeMirror
-                    basicSetup={{ foldGutter: false, codeFolding: false, tabSize: 4, autocompletion: false }}
-                    value={source}
-                    ref={editor}
-                    className={synced ? 'source synced' : 'source'}
-                    height="100%"
-                    theme="dark"
-                    extensions={sourceExtensions}
-                    onUpdate={onUpdate}
-                    onChange={text => update(text, position)}
-                    autoFocus={Boolean(native)}
-                    onCreateEditor={view => {
-                        enterTab(tab.id, Math.min(tab.cursor ?? 0, view.state.doc.length));
-                        if (tab.cursor) view.dispatch({ selection: { anchor: Math.min(tab.cursor, view.state.doc.length) }, scrollIntoView: !tab.scrollTop });
-                        if (tab.scrollTop) view.scrollDOM.scrollTop = tab.scrollTop;
-                    }}
-                />
-            } right={
-                <OutputPanel ref={results} text={text} groups={groups} expanded={expanded}
-                    onToggle={toggle} onReveal={revealSource} onUpdate={onUpdate} />
-            } />
+                    <CodeEditor ref={editor} tab={tab} source={source} mixed={mixed}
+                        groups={groups} expanded={expanded} synced={synced} autoFocus={Boolean(native)}
+                        onEnter={enterTab} onUpdate={onUpdate} onChange={text => update(text, position)} />
+                }
+                right={
+                    <OutputPanel ref={results} text={text} groups={groups} expanded={expanded}
+                        onToggle={toggle} onReveal={revealSource} onUpdate={onUpdate} />
+                }
+            />
         </>
     );
 }

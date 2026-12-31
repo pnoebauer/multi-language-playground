@@ -17,59 +17,6 @@ main .cm-scroller {
   line-height: 1.5;
 }
 
-.source .cm-tooltip {
-  background: var(--workspace);
-  color: var(--text);
-  border: thin solid var(--border);
-  border-radius: .35em;
-  box-shadow: 0 .4em 1.2em #0004;
-  overflow: hidden;
-}
-
-.source .cm-tooltip-autocomplete ul li {
-  padding: .2em .5em;
-}
-
-.source .cm-tooltip-autocomplete ul li[aria-selected] {
-  background: color-mix(in srgb, var(--focus) 25%, var(--workspace));
-  color: var(--text);
-}
-
-.source .cm-completionMatchedText {
-  color: var(--focus);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.source .cm-completionDetail {
-  display: inline-block;
-  max-inline-size: 32ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
-  font-style: normal;
-  color: var(--muted);
-}
-
-.source .signature-help {
-  padding: .4em .7em;
-  max-inline-size: min(58ch, 85vw);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.source .signature-help strong {
-  color: var(--number);
-}
-
-.source .cm-line.guided {
-  --guide-color: color-mix(in srgb, var(--muted) 52%, var(--workspace));
-  --indent-guide: linear-gradient(var(--guide-color), var(--guide-color));
-  background-origin: content-box;
-  background-repeat: no-repeat;
-  background-size: 0.1em 100%;
-}
-
 main .cm-editor .linked-line {
   background-color: color-mix(in srgb, var(--focus) 16%, var(--workspace));
   box-shadow: inset .15em 0 var(--focus);
@@ -81,8 +28,4 @@ main .output .linked-line.cm-run-error {
 
 #root:has(.tabs) {
   grid-template-rows: auto auto minmax(0, 1fr);
-}
-
-.source.synced .cm-scroller::-webkit-scrollbar:vertical {
-  width: 0;
 }
