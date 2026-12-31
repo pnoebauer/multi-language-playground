@@ -1,3 +1,5 @@
+export const separator = ' · ';
+
 export function formatOutput(source, data, position = 'line', expanded = new Set(), editingLine, previousSource = source) {
     const groups = new Map();
     const current = source.split('\n');
@@ -23,10 +25,11 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
             value, source: event.line, continuation: i > 0, origin: position === 'line' ? event.call : event.line,
         })));
         const valueWidth = parts.reduce((max, part) => Math.max(max, part.value.length), 0);
-        groups.set(index + 1, { parts, valueWidth, count: row.length, position, language: first.language });
+        const prefix = first.language + '  ';
+        groups.set(index + 1, { prefix, parts, valueWidth, count: row.length, position, language: first.language });
         const value = expanded.has(index + 1) ? parts[0].value
-            : parts.map(part => part.value).join(' · ');
-        return first.language + '  ' + value;
+            : parts.map(part => part.value).join(separator);
+        return prefix + value;
     }).join('\n');
     return { text, groups };
 }

@@ -1,3 +1,4 @@
+import { separator as valueSeparator } from './formatOutput.js';
 import { linkedLine } from './linkedLine.js';
 import { errorPattern, renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
@@ -15,7 +16,7 @@ function reference(group, index, line, collapsed = false) {
     const targets = [['Code line ', code]];
     if (origins.length > 1 || origins[0] !== line) targets.push(['Call line ', call]);
     const label = targets.map(([prefix, numbers]) => prefix + numbers.join(', ')).join(' · ');
-    const width = collapsed ? values.map(part => part.value).join(' · ').length
+    const width = collapsed ? values.map(part => part.value).join(valueSeparator).length
         : group.valueWidth;
     return { targets, attributes: {
         'data-reference': label,
@@ -24,9 +25,16 @@ function reference(group, index, line, collapsed = false) {
 }
 
 class References extends WidgetType {
-    constructor(targets, line, part) {
+    constructor(ref, line, part) {
         super();
-        Object.assign(this, { targets, line, part });
+        this.targets = ref.targets;
+        this.label = ref.attributes['data-reference'];
+        this.line = line;
+        this.part = part;
+    }
+
+    eq(other) {
+        return this.line === other.line && this.part === other.part && this.label === other.label;
     }
 
     toDOM() {
@@ -55,7 +63,15 @@ class References extends WidgetType {
 class Summary extends WidgetType {
     constructor(group, line, open, toggle) {
         super();
-        Object.assign(this, { group, line, open, toggle });
+        this.group = group;
+        this.line = line;
+        this.open = open;
+        this.toggle = toggle;
+    }
+
+    eq(other) {
+        return this.group === other.group && this.line === other.line &&
+            this.open === other.open && this.toggle === other.toggle;
     }
 
     toDOM() {
@@ -67,7 +83,7 @@ class Summary extends WidgetType {
         if (error) node.classList.add('cm-run-error');
         node.title = (this.open ? 'Collapse ' : 'Expand ') + label + (error ? ' · error' : '');
         node.setAttribute('aria-label', node.title + ' on line ' + this.line);
-        node.setAttribute('aria-expanded', this.open);
+        node.setAttribute('aria-expanded', String(this.open));
         node.onclick = () => this.toggle(this.line);
         return node;
     }
@@ -76,17 +92,24 @@ class Summary extends WidgetType {
 class Details extends WidgetType {
     constructor(group, line, spacer, selected) {
         super();
-        Object.assign(this, { group, line, spacer, selected });
+        this.group = group;
+        this.line = line;
+        this.spacer = spacer;
+        this.selected = selected;
+    }
+
+    sameRows(other) {
+        return this.group === other?.group && this.line === other.line && this.spacer === other.spacer;
     }
 
     eq(other) {
-        return this.group === other.group && this.selected === other.selected;
+        return this.sameRows(other) && this.selected === other.selected;
     }
 
     updateDOM(block, view, previous) {
-        if (previous?.group !== this.group) return false;
+        if (!this.sameRows(previous)) return false;
         block.querySelector('.linked-line')?.classList.remove('linked-line');
-        block.children[this.selected - 1]?.classList.add('linked-line');
+        block.querySelector(`:scope > [data-part="${this.selected}"]`)?.classList.add('linked-line');
         return true;
     }
 
@@ -102,6 +125,7 @@ class Details extends WidgetType {
                 row.classList.add('new-call');
             }
             if (!this.spacer) {
+                row.dataset.part = i;
                 const result = document.createElement('span');
                 result.dataset.source = part.source;
                 result.dataset.row = this.line;
@@ -113,7 +137,7 @@ class Details extends WidgetType {
                 }
                 renderOutputValue(result, this.group.language, part.value);
                 row.append(result);
-                if (ref) row.append(new References(ref.targets, this.line, i).toDOM());
+                if (ref) row.append(new References(ref, this.line, i).toDOM());
             }
             block.append(row);
         }
@@ -131,23 +155,23 @@ export function disclosures(groups, expanded, toggle) {
             const { from, to } = doc.line(line);
             const open = expanded.has(line) && group.parts.length > 1;
             if (toggle) {
-                const { attributes, targets } = reference(group, 0, line, !open);
-                marks.push(Decoration.line({ attributes }).range(from));
-                const widget = new References(targets, line, 0);
+                const ref = reference(group, 0, line, !open);
+                marks.push(Decoration.line({ attributes: ref.attributes }).range(from));
+                const widget = new References(ref, line, 0);
                 marks.push(Decoration.widget({ widget, side: 1 }).range(to));
-                let start = from + 4;
+                let start = from + group.prefix.length;
                 for (const part of group.parts) {
                     const end = start + part.value.length;
                     if (end > to) break;
                     if (end > start) {
-                        const attributes = { 'data-source': String(part.source), 'data-row': String(line), 'data-part': '0' };
-                        marks.push(Decoration.mark({ attributes }).range(start, end));
+                        const valueAttributes = { 'data-source': String(part.source), 'data-row': String(line), 'data-part': '0' };
+                        marks.push(Decoration.mark({ attributes: valueAttributes }).range(start, end));
                     }
                     if (open) break;
-                    start = end + ' · '.length;
+                    start = end + valueSeparator.length;
                 }
             }
-            if (toggle && group.parts.length > 1 && to - from >= 4) {
+            if (toggle && group.parts.length > 1 && to - from >= group.prefix.length) {
                 const widget = new Summary(group, line, open, toggle);
                 marks.push(Decoration.widget({ widget, side: -1 }).range(from));
             }
