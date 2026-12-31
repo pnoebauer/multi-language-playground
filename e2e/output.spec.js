@@ -459,3 +459,19 @@ greet("Ada")
     expect((await links.nth(0).boundingBox()).x).toBe((await links.nth(1).boundingBox()).x);
     expect((await last.boundingBox()).x).toBe(before);
 });
+
+for (const [language, print, fail] of [
+    ['Python', 'print("Error: sample")', 'class OutOfStock(Exception): pass\nraise OutOfStock("empty")'],
+    ['JavaScript', 'console.log("Error: sample");', 'throw Object.assign(new Error("empty"), {name: "OutOfStock"});'],
+]) {
+    test(language + ' distinguishes printed error messages from custom exceptions', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, ['# [' + language + ']', print, fail, '6 * 7'].join('\n'));
+
+        const results = page.locator('.output .cm-line');
+        await expect(results.last()).toContainText('42');
+        await expect(results.nth(1)).toContainText('Error: sample');
+        await expect(results.nth(1)).not.toHaveClass(/cm-run-error/);
+        await expect(results.filter({ hasText: 'OutOfStock: empty' })).toHaveClass(/cm-run-error/);
+    });
+}

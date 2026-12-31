@@ -1,6 +1,6 @@
 import { separator as valueSeparator } from './formatOutput.js';
 import { linkedLine } from './linkedLine.js';
-import { errorPattern, renderOutputValue } from './resultHighlights.js';
+import { renderOutputValue } from './resultHighlights.js';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
 function reference(group, index, line, collapsed = false) {
@@ -79,7 +79,7 @@ class Summary extends WidgetType {
         const node = document.createElement('button');
         node.className = 'output-summary';
         const label = count > 1 ? count + ' outputs' : parts.length + ' lines';
-        const error = parts.some(part => errorPattern.test(part.value));
+        const error = parts.some(part => part.error);
         if (error) node.classList.add('cm-run-error');
         node.title = (this.open ? 'Collapse ' : 'Expand ') + label + (error ? ' · error' : '');
         node.setAttribute('aria-label', node.title + ' on line ' + this.line);
@@ -135,7 +135,7 @@ class Details extends WidgetType {
                 for (const [name, value] of Object.entries(ref?.attributes ?? {})) {
                     row.setAttribute(name, value);
                 }
-                renderOutputValue(result, this.group.language, part.value);
+                renderOutputValue(result, this.group.language, part);
                 row.append(result);
                 if (ref) row.append(new References(ref, this.line, i).toDOM());
             }

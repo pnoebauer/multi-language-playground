@@ -7,7 +7,8 @@ import { preserveOutputLines, resultHighlights } from '../resultHighlights.js';
 for (const [label, literal] of [['PY', 'True'], ['JS', 'true']]) {
     test(label + ' distinguishes strings from unquoted literals', () => {
         const doc = label + '  ["42", 42, ' + literal + ']';
-        const state = EditorState.create({ doc, extensions: [resultHighlights] });
+        const groups = new Map([[1, { language: label, prefix: label + '  ', parts: [{ error: false }] }]]);
+        const state = EditorState.create({ doc, extensions: [resultHighlights(groups)] });
         const spans = {};
         state.facet(EditorView.decorations)[0].between(0, doc.length, (from, to, mark) => {
             spans[doc.slice(from, to)] = mark.spec.class;

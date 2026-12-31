@@ -1,7 +1,6 @@
 import { disclosures } from './lib/disclosures.js';
 import { linkedLine, linkSelection } from './lib/linkedLine.js';
 import { EditorView } from '@codemirror/view';
-import { SplitPane } from './components/SplitPane.jsx';
 import { useOutput } from './hooks/useOutput.js';
 import { resultHighlights, preserveOutputLines } from './lib/resultHighlights.js';
 import { enterTab, navigate, trackCursor } from './lib/navigation.js';
@@ -9,12 +8,13 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { editorExtensions } from './lib/playgroundLanguage.js';
 
+import { SplitPane } from './components/SplitPane.jsx';
 import { Toolbar } from './components/Toolbar.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import './App.css';
 
 const outputExtensions = [
-    resultHighlights, preserveOutputLines, linkedLine,
+    preserveOutputLines, linkedLine,
     EditorView.contentAttributes.of({ tabindex: '0' }),
 ];
 
@@ -83,7 +83,7 @@ function App({ tab, session, native }) {
         ...base, linkedLine, synced ? disclosures(groups, expanded) : [],
     ], [base, groups, expanded, synced]);
     const resultExtensions = useMemo(() => [
-        ...outputExtensions, disclosures(groups, expanded, line => setExpanded(previous => {
+        ...outputExtensions, resultHighlights(groups), disclosures(groups, expanded, line => setExpanded(previous => {
             const next = new Set(previous);
             if (!next.delete(line)) next.add(line);
             return next;

@@ -56,3 +56,9 @@ test('call mode puts each greeting beside its own invocation', () => {
     const { text } = formatOutput(source, greetings, 'call');
     assert.deepEqual(text.split('\n'), ['', '', 'PY  Ada', 'PY  Lin']);
 });
+
+test('a runner failure stays visible even while editing the first line', () => {
+    const failure = { python: { error: 'timeout' } };
+    const { text } = formatOutput('slow()', failure, 'line', new Set(), 1);
+    assert.equal(text, 'PY  Error: timeout');
+});
