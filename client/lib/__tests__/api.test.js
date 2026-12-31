@@ -28,3 +28,17 @@ test('a failed language leaves the other language’s output available', async t
     assert.equal(result.python.error, 'timeout');
     assert.deepEqual(result.javascript.events, events);
 });
+
+for (const [broken, working] of [['python', 'javascript'], ['javascript', 'python']]) {
+    test(`invalid ${broken} output cannot discard valid ${working} events`, async t => {
+        const events = [{ line: 4, text: '42' }];
+        t.mock.method(globalThis, 'fetch', async () => Response.json({
+            [broken]: { stdout: 'bad json' },
+            [working]: { stdout: JSON.stringify({ events }) },
+        }));
+
+        const results = await runCode({ source: '6 * 7' });
+        assert.match(results[broken].error, /invalid results/);
+        assert.deepEqual(results[working].events, events);
+    });
+}

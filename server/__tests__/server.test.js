@@ -278,3 +278,9 @@ test('the Python runner keeps internal arguments out of user scripts', async () 
     const result = await run('# [Python]\nimport sys\nsys.argv[1:]');
     assert.deepEqual(byLine(result.python.stdout)[3], ['[]']);
 });
+
+test('a Python process that exits without results leaves JavaScript running', async () => {
+    const results = await run('# [Python]\nimport os\nos._exit(0)\n# [JavaScript]\n6 * 7');
+    assert.match(results.python.error, /invalid results/);
+    assert.deepEqual(byLine(results.javascript.stdout)[5], ['42']);
+});

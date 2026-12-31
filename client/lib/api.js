@@ -1,7 +1,14 @@
 export async function runCode(input, signal) {
     const results = await postJson('./run', input, signal);
     for (const [language, result] of Object.entries(results)) {
-        if (result?.stdout) results[language] = JSON.parse(result.stdout);
+        if (!result || result.error) continue;
+        try {
+            const { events } = JSON.parse(result.stdout);
+            if (!Array.isArray(events)) throw new TypeError();
+            results[language] = { events };
+        } catch {
+            results[language] = { error: 'Runner returned invalid results.' };
+        }
     }
     return results;
 }

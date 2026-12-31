@@ -38,11 +38,12 @@ function runProcess(command, args, sections) {
         child.on('error', (error) => finish({ error: error.message }));
         child.on('close', (code) => {
             if (code !== 0) return finish({ error: stderr || 'Runner stopped unexpectedly.' });
+            if (!response) return finish({ error: 'Runner returned invalid results.' });
+            if (!stdout) return finish({ stdout: response });
             try {
                 const { events } = JSON.parse(response);
-                if (!Array.isArray(events)) throw new Error();
-                if (stdout) events.push({ line: sections[0].start, text: stdout });
-                finish({ stdout: stdout ? JSON.stringify({ events }) : response });
+                events.push({ line: sections[0].start, text: stdout });
+                finish({ stdout: JSON.stringify({ events }) });
             } catch {
                 finish({ error: 'Runner returned invalid results.' });
             }
