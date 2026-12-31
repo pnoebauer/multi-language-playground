@@ -9,7 +9,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
         if (!result) continue;
         const entries = result.error
             ? [{ line: 1, error: true, text: 'Error: ' + result.error }]
-            : JSON.parse(result.stdout).events;
+            : result.events;
         for (const entry of entries) {
             if (!result.error && entry.error && entry.line === editingLine) continue;
             const row = lines[(entry[position] ?? entry.line) - 1];

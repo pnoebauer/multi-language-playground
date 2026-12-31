@@ -3,7 +3,7 @@ import test from 'node:test';
 import { formatOutput } from '../formatOutput.js';
 
 function printed(...events) {
-    return { stdout: JSON.stringify({ events }) };
+    return { events };
 }
 
 test('a Python failure leaves later JavaScript results on their original lines', () => {

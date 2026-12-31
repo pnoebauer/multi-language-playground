@@ -10,7 +10,7 @@ async function showTwoPrints(page, expanded) {
             { line: 3, call: 4, text: 'Goodbye' },
         ];
         const source = 'def greet():\n    print("Hello")\n    print("Goodbye")\ngreet()';
-        const results = { python: { stdout: JSON.stringify({ events }) } };
+        const results = { python: { events } };
         const expandedLines = new Set(open ? [4] : []);
         const { text, groups } = formatOutput(source, results, 'call', expandedLines);
         window.editor(text, [linkedLine, disclosures(groups, expandedLines, () => {})]);

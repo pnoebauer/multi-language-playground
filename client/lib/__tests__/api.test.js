@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { postJson } from '../api.js';
+import { postJson, runCode } from '../api.js';
 
 test('a failed request surfaces the server explanation', async t => {
     t.mock.method(globalThis, 'fetch', async () => Response.json({ error: 'Invalid section' }, { status: 422 }));
@@ -15,4 +15,16 @@ test('cancelling an edit reaches its in-flight request', async t => {
     const request = postJson('./run', {}, controller.signal);
     controller.abort();
     await assert.rejects(request, { name: 'AbortError' });
+});
+
+test('a failed language leaves the other language’s output available', async t => {
+    const events = [{ line: 4, call: 6, text: 'Hello' }];
+    t.mock.method(globalThis, 'fetch', async () => Response.json({
+        python: { error: 'timeout' },
+        javascript: { stdout: JSON.stringify({ events }) },
+    }));
+
+    const result = await runCode({ source: 'greet()' });
+    assert.equal(result.python.error, 'timeout');
+    assert.deepEqual(result.javascript.events, events);
 });

@@ -1,4 +1,4 @@
-import { postJson } from '../lib/api.js';
+import { runCode } from '../lib/api.js';
 import { useEffect, useMemo, useState } from 'react';
 import { formatOutput } from '../lib/formatOutput.js';
 
@@ -17,7 +17,7 @@ export function useOutput(source, position, language, expanded, editingLine, mix
         const { signal } = controller;
         async function run() {
             try {
-                const data = await postJson('./run', { source, language, mixed }, signal);
+                const data = await runCode({ source, language, mixed }, signal);
                 if (!signal.aborted) setResult({ source, data });
             } catch (error) {
                 if (!signal.aborted) setResult({ source, error: 'Error: ' + error.message });
