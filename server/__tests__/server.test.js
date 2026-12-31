@@ -250,3 +250,31 @@ algorithm('queens', [1, 1, 0, 0, 2, 10, 4, 40, 92]);
 algorithm('brackets', [1, 1, 0, 0, 0, 1]);
 algorithm('fibonacci', [0, 1, '354224848179261915075', 102334155,
     '222232244629420445529739893461909967206666939096499764990979600', '354224848179261915075']);
+
+test('direct Python output keeps its source line and leaves JavaScript results intact', async () => {
+    const results = await run(`# [Python]
+import sys
+sys.stdout.write("hi")
+# [JavaScript]
+6 * 7`);
+
+    assert.deepEqual(byLine(results.python.stdout)[3], ['hi', '2']);
+    assert.deepEqual(byLine(results.javascript.stdout)[5], ['42']);
+});
+
+test('a native stdout write cannot corrupt either runner response', async () => {
+    const results = await run(`# [Python]
+import os
+os.write(1, b"raw")
+# [JavaScript]
+console.log("done")`);
+
+    assert.deepEqual(byLine(results.python.stdout)[2], ['raw']);
+    assert.deepEqual(byLine(results.python.stdout)[3], ['3']);
+    assert.deepEqual(byLine(results.javascript.stdout)[5], ['done']);
+});
+
+test('the Python runner keeps internal arguments out of user scripts', async () => {
+    const result = await run('# [Python]\nimport sys\nsys.argv[1:]');
+    assert.deepEqual(byLine(result.python.stdout)[3], ['[]']);
+});

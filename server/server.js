@@ -14,7 +14,9 @@ const RUN_TIMEOUT_MS = 2000;
 function runProcess(command, args, sections) {
     if (!sections.length) return null;
     return new Promise((resolve) => {
-        const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+        // Keep the result protocol on fd 3, separate from stdout writes by user code.
+        const child = spawn(command, [...args, '3'], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+        let response = '';
         let stdout = '';
         let stderr = '';
         let settled = false;
@@ -26,13 +28,24 @@ function runProcess(command, args, sections) {
             resolve(result);
         };
 
+        child.stdio[3].setEncoding('utf8');
+        child.stdio[3].on('data', chunk => response += chunk);
+        child.stdio[3].on('error', error => finish({ error: error.message }));
         child.stdout.setEncoding('utf8');
         child.stderr.setEncoding('utf8');
         child.stdout.on('data', (chunk) => (stdout += chunk));
         child.stderr.on('data', (chunk) => (stderr += chunk));
         child.on('error', (error) => finish({ error: error.message }));
         child.on('close', (code) => {
-            finish(code === 0 ? { stdout } : { error: stderr || 'Runner stopped unexpectedly.' });
+            if (code !== 0) return finish({ error: stderr || 'Runner stopped unexpectedly.' });
+            try {
+                const { events } = JSON.parse(response);
+                if (!Array.isArray(events)) throw new Error();
+                if (stdout) events.push({ line: sections[0].start, text: stdout });
+                finish({ stdout: stdout ? JSON.stringify({ events }) : response });
+            } catch {
+                finish({ error: 'Runner returned invalid results.' });
+            }
         });
 
         const timer = setTimeout(() => {

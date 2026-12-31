@@ -5,6 +5,7 @@ import json
 import sys
 import traceback
 
+result_fd = int(sys.argv.pop(1)) if len(sys.argv) > 1 else 1
 events = []
 RECORDER = "<playground.record>"
 
@@ -13,9 +14,14 @@ def add(line, text, *, error=False):
     frame = sys._getframe(1)
     while frame and frame.f_code.co_filename != "<playground>":
         frame = frame.f_back
+    if line is None:
+        if not frame:
+            return False
+        line = frame.f_lineno
     while frame and frame.f_back and frame.f_back.f_code.co_filename == "<playground>":
         frame = frame.f_back
     events.append(dict(line=line, call=frame.f_lineno if frame else line, text=text, error=error))
+    return True
 
 
 def record(line, value, call=False):
@@ -30,6 +36,21 @@ def tracked_print(*args, sep=" ", end="\n", file=None, flush=False):
     print(*args, sep=sep, end="", file=buf)
     line = sys._getframe(1).f_lineno
     add(line, buf.getvalue())
+
+
+class Output:
+    def __init__(self, stream):
+        self.stream = stream
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def write(self, text):
+        if not isinstance(text, str):
+            raise TypeError("write() argument must be str")
+        if text and not add(None, text):
+            return self.stream.write(text)
+        return len(text)
 
 
 class ShowExpressions(ast.NodeTransformer):
@@ -104,7 +125,7 @@ for section in sections:
         tree = ShowExpressions(tree).visit(tree)
         allow_recovery(tree)
         ast.fix_missing_locations(tree)
-        with contextlib.redirect_stderr(stderr_buffer):
+        with contextlib.redirect_stdout(Output(sys.stdout)), contextlib.redirect_stderr(stderr_buffer):
             exec(compile(tree, "<playground>", "exec"), scope, scope)
     except SyntaxError as exc:
         add(exc.lineno or start, f"SyntaxError: {exc.msg} (section stopped)", error=True)
@@ -123,4 +144,5 @@ for section in sections:
     if stderr_buffer.getvalue():
         add(start, stderr_buffer.getvalue().rstrip())
 
-print(json.dumps({"events": events}, ensure_ascii=False))
+with open(result_fd, "w", encoding="utf-8", closefd=False) as result:
+    json.dump({"events": events}, result, ensure_ascii=False)

@@ -88,4 +88,5 @@ for (const { code, start } of sections) {
   }
 }
 
-process.stdout.write(JSON.stringify({ events }));
+const resultFd = Number(process.argv[2] ?? 1);
+fs.writeFileSync(resultFd, JSON.stringify({ events }));
