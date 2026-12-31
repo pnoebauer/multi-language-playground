@@ -81,11 +81,12 @@ function Playground({ tab, session, native, navigation }) {
         linkSelection(view, results.current?.view, result);
     }
 
-    function update(text, mode) {
+    const update = useCallback((text, mode) => {
         setSource(text);
         setPosition(mode);
         native?.postMessage({ action: 'edit', id: tab.id, text, position: mode });
-    }
+    }, [native, tab.id]);
+    const editSource = useCallback(text => update(text, position), [update, position]);
 
     return (
         <>
@@ -105,7 +106,7 @@ function Playground({ tab, session, native, navigation }) {
                 left={
                     <CodeEditor ref={editor} tab={tab} source={source} mixed={mixed}
                         groups={groups} expanded={expanded} synced={synced} autoFocus={Boolean(native)}
-                        onEnter={enterTab} onUpdate={onUpdate} onChange={text => update(text, position)} />
+                        onEnter={enterTab} onUpdate={onUpdate} onChange={editSource} />
                 }
                 right={
                     <OutputPanel ref={results} text={text} groups={groups} expanded={expanded}
