@@ -32,7 +32,7 @@ Name each test for one observable outcome. Use representative inputs, and
 assert what should remain true if the implementation changes. Keep layout
 checks in the browser and session checks in the isolated Mac test workspace.
 
-No running development services or production build are required. To inspect
+The check command builds the desktop assets before testing the private server. To inspect
 release chunk sizes separately, use `npm run build`. This writes to `dist/`.
 
 ## Mac app
