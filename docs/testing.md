@@ -60,13 +60,13 @@ Compare [expanded source lines](../e2e/snapshots/expanded-source.png) and
 move between the print statements and their callers. Both links must still
 point to the same lines.
 
-On macOS, Playwright compares the rendered app with all five PNGs.
+Playwright compares screenshot pixels against tracked PNGs on macOS and Linux.
+Linux baselines live in `e2e/snapshots/linux/`. Missing images fail the test.
 For intentional changes run
-`npx playwright test e2e/parity.spec.js e2e/disclosures.spec.js --update-snapshots` on macOS,
+`npx playwright test e2e/parity.spec.js e2e/disclosures.spec.js --update-snapshots=all` on the target platform,
 inspect the images and rerun without the update flag.
 
-Linux CI uploads its own screenshots as `playground-screenshots` because
-font rendering differs across operating systems. On both platforms, tests
+CI uploads failures and image diffs as `playground-screenshots`. On both platforms, tests
 also compare each section pixel for pixel with the same section running
 alone at the same position.
 
