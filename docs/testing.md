@@ -71,3 +71,10 @@ also compare each section pixel for pixel with the same section running
 alone at the same position.
 
 Layout tests use CSS zoom, not browser preference changes.
+
+## Tauri comparison on Apple silicon
+
+Follow the Mac setup above and install stable Rust with Cargo. Run `npm run app:tauri` then `npm run test:tauri`.
+After building, run `cargo test --release --manifest-path src-tauri/Cargo.toml` for workspace tests.
+The evaluation uses its own app identifier. Tests use temporary profiles.
+The default `npm run app` still builds Swift.
