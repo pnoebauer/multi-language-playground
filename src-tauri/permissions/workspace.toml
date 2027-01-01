@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-workspace"
+description = "Allow the playground editor to send workspace events."
+commands.allow = ["workspace"]

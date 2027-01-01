@@ -26,8 +26,21 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$icons" -o "$resources/Playground.icns"
 trash "$icons"
-cp desktop/Resources/Info.plist "$app/Contents/"
-swiftc desktop/Sources/*.swift -o "$app/Contents/MacOS/Playground"
+if [[ ${1:-} == tauri ]]; then
+    mkdir -p src-tauri/icons
+    cp desktop/Resources/Icon.png src-tauri/icons/icon.png
+    mv "$resources/Playground.icns" src-tauri/icons/icon.icns
+    node_modules/.bin/tauri build --bundles app
+    name="Playground Tauri.app"
+    bundle="src-tauri/target/release/bundle/macos/$name"
+    ditto "$resources" "$bundle/Contents/Resources"
+    trash "$app"
+    app="$stage/$name"
+    mv "$bundle" "$app"
+else
+    cp desktop/Resources/Info.plist "$app/Contents/"
+    swiftc desktop/Sources/*.swift -o "$app/Contents/MacOS/Playground"
+fi
 codesign --force --sign - "$app"
 codesign --verify "$app"
 if [[ -d "dist-mac/$name" ]]; then trash "dist-mac/$name"; fi
