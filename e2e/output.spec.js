@@ -465,8 +465,10 @@ greet("Ada")
     await page.getByRole('button', { name: 'Expand all results' }).click();
     const links = page.locator('.line-links');
     await expect(links).toHaveCount(3);
-    expect((await links.nth(0).boundingBox()).x).toBe((await links.nth(1).boundingBox()).x);
-    expect((await last.boundingBox()).x).toBe(before);
+    await expect.poll(() => links.evaluateAll(nodes => {
+        const [first, second, last] = nodes.map(node => node.getBoundingClientRect().x);
+        return [first === second, last];
+    })).toEqual([true, before]);
 });
 
 for (const [language, print, fail] of [
@@ -503,5 +505,27 @@ for (const [language, first, slow, ok, failed] of [
             await timeout.getByRole('button', { name: 'Code line ' + lines.split('\n').length }).click();
             await expect(page.locator('.source .cm-activeLine')).toHaveText(slow);
         }
+    });
+}
+
+for (const [language, log] of [['Python', 'print'], ['JavaScript', 'console.log']]) {
+    test(language + ' references clear wide text and align after expansion', async ({ page, appURL }) => {
+        await page.goto(appURL);
+        await edit(page, `# [${language}]
+${log}("é"); ${log}("東京東京東京東京東京東京")`);
+        const output = page.locator('.output');
+        const values = output.locator('[data-source]');
+        const gap = () => output.evaluate(panel => {
+            const link = panel.querySelector('.line-links');
+            const last = [...panel.querySelectorAll('[data-source]')].at(-1);
+            return link.getBoundingClientRect().left - last.getBoundingClientRect().right;
+        });
+
+        await expect(values).toHaveCount(2);
+        await expect.poll(gap).toBeGreaterThan(0);
+
+        await page.getByRole('button', { name: 'Expand all results' }).click();
+        await expect(output.locator('.output-details')).toBeVisible();
+        await expect.poll(gap).toBeGreaterThan(0);
     });
 }

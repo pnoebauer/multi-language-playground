@@ -1,7 +1,6 @@
 export const separator = ' · ';
 
-function addReferences(parts, expanded, value) {
-    const width = expanded ? parts.reduce((max, part) => Math.max(max, part.value.length), 0) : value.length;
+function addReferences(parts, expanded) {
     for (let start = 0; start < parts.length;) {
         const first = parts[start];
         let end = start + 1;
@@ -12,7 +11,7 @@ function addReferences(parts, expanded, value) {
         const targets = [['Code line ', code]];
         if (code.length > 1 || calls.length > 1 || code[0] !== calls[0]) targets.push(['Call line ', calls]);
         const label = targets.map(([prefix, numbers]) => prefix + numbers.join(', ')).join(' · ');
-        first.reference = { targets, label, width, rows: expanded ? group.length : 1 };
+        first.reference = { targets, label, rows: expanded ? group.length : 1 };
         if (!expanded) break;
         start = end;
     }
@@ -45,7 +44,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
         const prefix = first.language + '  ';
         const open = expanded.has(index + 1);
         const value = open ? parts[0].value : parts.map(part => part.value).join(separator);
-        addReferences(parts, open, value);
+        addReferences(parts, open);
         groups.set(index + 1, { prefix, parts, count: row.length, language: first.language });
         return prefix + value;
     }).join('\n');

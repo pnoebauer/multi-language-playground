@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
-import { disclosures } from '../lib/disclosures.js';
+import { disclosures, outputGroups } from '../lib/disclosures.js';
 import { linkedLine } from '../lib/linkedLine.js';
 import { resultHighlights, preserveOutputLines } from '../lib/resultHighlights.js';
 import './OutputPanel.css';
@@ -11,7 +11,7 @@ const focusable = EditorView.contentAttributes.of({ tabindex: '0' });
 
 export function OutputPanel({ ref, text, groups, expanded, onToggle, onReveal, onUpdate }) {
     const extensions = useMemo(() => [
-        preserveOutputLines, linkedLine, focusable, resultHighlights(groups),
+        preserveOutputLines, linkedLine, focusable, outputGroups(expanded), resultHighlights(groups),
         disclosures(groups, expanded, onToggle),
     ], [groups, expanded, onToggle]);
 

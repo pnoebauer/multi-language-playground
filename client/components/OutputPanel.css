@@ -74,20 +74,16 @@
 
 .output-details > .new-call { margin-block-start: .5lh; }
 
-.output [data-reference] {
-  position: relative;
-  --guide: calc(var(--value-inset) + var(--value-width) + 1.5ch);
-}
-.output .cm-line[data-reference] {
-  --guide: calc(var(--line-inset) + var(--value-inset) + var(--value-width) + 1.5ch);
-}
+.output-group:has(.output-details) { inline-size: max-content; }
+.output-group .cm-line { padding-inline-end: 0; }
+.output [data-reference] { position: relative; }
 .output .cm-widgetBuffer { display: none; }
 .output .line-links [data-caption]::after { content: attr(data-caption); }
 .output .line-links {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: var(--guide);
-  display: flex;
+  margin-inline-start: 1.5ch;
+  display: inline-flex;
   align-items: center;
   block-size: calc(var(--rows) * 1lh);
   border-inline-start: thin solid;
@@ -98,6 +94,7 @@
   pointer-events: none;
 }
 
+.output-group:has(.output-details) .line-links { inset-inline-start: 100%; }
 .output .line-links button {
   pointer-events: auto;
   cursor: pointer;

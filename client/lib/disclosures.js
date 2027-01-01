@@ -1,12 +1,26 @@
 import { separator as valueSeparator } from './formatOutput.js';
 import { linkedLine } from './linkedLine.js';
 import { renderOutputValue } from './resultHighlights.js';
-import { Decoration, EditorView, WidgetType } from '@codemirror/view';
+import { BlockWrapper, Decoration, EditorView, WidgetType } from '@codemirror/view';
 
-function referenceAttributes({ label, rows, width }) {
+const outputGroup = BlockWrapper.create({ tagName: 'div', attributes: { class: 'output-group' } });
+
+export function outputGroups(expanded) {
+    return EditorView.blockWrappers.compute(['doc'], ({ doc }) => {
+        const ranges = [];
+        for (const line of expanded) {
+            if (line > doc.lines) continue;
+            const { from, to } = doc.line(line);
+            ranges.push(outputGroup.range(from, to));
+        }
+        return BlockWrapper.set(ranges, true);
+    });
+}
+
+function referenceAttributes({ label, rows }) {
     return {
         'data-reference': label,
-        style: `--rows: ${rows}; --value-width: ${width}ch`,
+        style: `--rows: ${rows}`,
     };
 }
 
