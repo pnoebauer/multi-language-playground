@@ -17,7 +17,9 @@ function runProcess(command, args, sections) {
     const startLine = first.start + first.lines.findIndex(line => line.trim());
     return new Promise((resolve) => {
         // Keep the result protocol on fd 3, separate from stdout writes by user code.
-        const child = spawn(command, [...args, '3'], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+        const env = process.versions.electron && command === process.execPath
+            ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' } : process.env;
+        const child = spawn(command, [...args, '3'], { env, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
         let response = '';
         let stdout = '';
         let stderr = '';

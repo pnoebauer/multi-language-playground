@@ -11,7 +11,6 @@ npm run build -- --base ./
 uv python install 3.13 --install-dir dist-mac/runtime --no-bin
 ditto dist-mac/runtime/cpython-3.13-macos-aarch64-none/ "$resources/.venv"
 uv pip install --target "$resources/.venv/lib/python3.13/site-packages" --python "$resources/.venv/bin/python3" -r server/requirements.txt
-cp "$(command -v node)" "$resources/node"
 cp desktop/server.js "$resources/desktop/"
 cp package*.json "$resources/"
 cp shared/sections.js "$resources/shared/"
@@ -26,6 +25,23 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$icons" -o "$resources/Playground.icns"
 trash "$icons"
+if [[ ${1:-} == electron ]]; then
+    cp -R desktop/electron "$resources/desktop/"
+    npm pkg set --prefix "$resources" main=desktop/electron/main.js
+    name="Playground Evaluation"
+    node_modules/.bin/electron-packager "$resources" "$name" --out="$stage" \
+      --electron-version="$(node -p "require('electron/package.json').version")" \
+      --app-bundle-id=local.pnoebauer.playground.evaluation --app-version="$(plutil -extract CFBundleShortVersionString raw desktop/Resources/Info.plist)" \
+      --icon="$resources/Playground.icns" --no-asar --no-prune --no-deref-symlinks
+    app="$stage/$name-darwin-arm64/$name.app"
+    codesign --force --deep --sign - "$app"
+    codesign --verify --strict --deep "$app"
+    if [[ -d "dist-mac/$name.app" ]]; then trash "dist-mac/$name.app"; fi
+    mv "$app" dist-mac/
+    trash "$stage"
+    exit
+fi
+cp "$(command -v node)" "$resources/node"
 cp desktop/Resources/Info.plist "$app/Contents/"
 swiftc desktop/Sources/*.swift -o "$app/Contents/MacOS/Playground"
 codesign --force --sign - "$app"
