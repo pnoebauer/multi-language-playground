@@ -11,7 +11,7 @@ export function analyze(text, signature, language, mixed = true) {
         if (header) language = header;
         return { language, code: header ? '' : line };
     });
-    if (!language) return [];
+    if (!language || language === 'cpp') return [];
     const source = lines.map(line => line.language === language ? line.code : '').join('\n');
     if (language !== 'python') return javascript(source, signature);
     return runPythonTool([script], JSON.stringify({ source, signature })).then(JSON.parse);

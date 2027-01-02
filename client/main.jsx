@@ -5,6 +5,7 @@ import App from './App.jsx';
 import starter from '../examples/batch.txt?raw';
 import graph from '../examples/algorithms/reachability.playground?raw';
 import outputs from '../examples/outputs.playground?raw';
+import runningTotal from '../examples/running-total.playground?raw';
 import welcome from '../examples/welcome.txt?raw';
 
 const root = createRoot(document.getElementById('root'));
@@ -25,6 +26,7 @@ if (native) {
     const showOutputs = example === 'outputs';
     let text = example === 'graph' ? graph : showOutputs ? outputs
         : params.has('examples') ? welcome + "\n" + starter : '';
+    if (example === 'total') text = runningTotal.trimEnd();
     if (example === 'algorithms') {
         const files = import.meta.glob('../examples/{cache,algorithms/*}.playground', { query: '?raw', import: 'default' });
         const { '../examples/cache.playground': cache, ...algorithms } = files;

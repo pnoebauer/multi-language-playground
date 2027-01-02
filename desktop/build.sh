@@ -44,7 +44,7 @@ if [[ ${1:-} == electron ]]; then
 fi
 cp "$(command -v node)" "$resources/node"
 cp desktop/Resources/Info.plist "$app/Contents/"
-swiftc desktop/Sources/*.swift -o "$app/Contents/MacOS/Playground"
+swiftc desktop/swift/src/*.swift -o "$app/Contents/MacOS/Playground"
 codesign --force --sign - "$app"
 codesign --verify "$app"
 if [[ -d "dist-mac/$name" ]]; then trash "dist-mac/$name"; fi

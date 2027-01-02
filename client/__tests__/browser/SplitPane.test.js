@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('keyboard resizing keeps the editor usable at the narrowest split', async ({ page }) => {
     await page.evaluate(async () => {

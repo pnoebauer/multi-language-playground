@@ -1,6 +1,6 @@
 # Multi-language Playground
 
-Run Python and JavaScript in the same document. As you type, each result
+Run Python, JavaScript and C++ in the same document. As you type, each result
 appears beside the code that produced it. Compare two implementations or
 follow a loop across several function calls.
 
@@ -14,8 +14,11 @@ follow a loop across several function calls.
 2. Switch **Output by** from **Source line** to **Call site**. The seven numbers beside each print statement split into two groups, as shown above.
 3. Change `count(4)` to `count(5)`. Expand the result with the arrow, then click `5` to highlight the line that printed it.
 
-Start a section with `# [Python]` or `# [JavaScript]`. Sections of the same
-language share definitions during a run. Each language has its own variables.
+Use ⌘⌥1 for Python, ⌘⌥2 for JavaScript and ⌘⌥3 for C++. Try the
+[running total](examples/running-total.playground) in [all three languages](http://localhost:5173/?examples=total).
+
+C++ requires a C++20 compiler on your PATH (`xcode-select --install` on Mac).
+Build from source for C++. The v0.1.0 download supports Python and JavaScript.
 
 ## Run locally
 

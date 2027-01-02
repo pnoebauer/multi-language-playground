@@ -54,8 +54,10 @@ extension Playground {
                     try shortcut("0")
                     guard web.pageZoom == 1 else { throw CocoaError(.userCancelled) }
                     try await check("document.querySelector('.current')?.innerText.includes('.playground')")
-                    typeCode("# [JavaScript]\nconst double = x => x*2; double(21)")
+                    typeCode("# [C++]\nint triple(int n) { return n * 3; }\ntriple(7);\n# [JavaScript]\nconst double = x => x*2; double(21)")
                     try await check("document.querySelector('.output')?.innerText.includes('42')")
+                    try await check("document.querySelector('.output')?.innerText.includes('21')")
+                    print("PASS C++ expression in a mixed draft")
                     print("PASS blank launch, save, save as, close, open, new, Python and JS")
                 } else {
                     try await check("document.querySelectorAll('.tabs > div').length === 4 && document.querySelector('.current')?.innerText.includes('●') && document.querySelector('.output')?.innerText.includes('42')")

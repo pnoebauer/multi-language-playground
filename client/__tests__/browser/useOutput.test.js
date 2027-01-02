@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('a slow earlier run cannot replace the latest result', async ({ page }) => {
     await page.evaluate(async () => {

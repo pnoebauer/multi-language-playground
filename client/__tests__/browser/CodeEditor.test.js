@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('a saved cursor beyond the end of a shorter file restores to the last character', async ({ page }) => {
     await page.evaluate(async () => {

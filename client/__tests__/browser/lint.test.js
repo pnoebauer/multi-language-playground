@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('trailing spaces are reported on their own line and cleared on edit', async ({ page }) => {
     await page.evaluate(async () => {

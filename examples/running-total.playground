@@ -1,0 +1,40 @@
+# [Python]
+class Total:
+    def __init__(self):
+        self.value = 0
+
+    def add(self, n):
+        self.value += n
+        return self.value
+
+total = Total()
+total.add(3)
+total.add(-1)
+total.add(5)
+
+# [JavaScript]
+class Total {
+  value = 0;
+  add(n) {
+    this.value += n;
+    return this.value;
+  }
+}
+const total = new Total();
+total.add(3);
+total.add(-1);
+total.add(5);
+
+# [C++]
+class Total {
+  int value = 0;
+public:
+  int add(int n) {
+    value += n;
+    return value;
+  }
+};
+Total total;
+total.add(3);
+total.add(-1);
+total.add(5);

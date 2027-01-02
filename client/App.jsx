@@ -12,7 +12,8 @@ import './App.css';
 
 function App({ session, native }) {
     const [navigation] = useState(createNavigation);
-    const tab = session.tabs[session.active];
+    const active = session.tabs[session.active];
+    const tab = /\.(cpp|cxx|cc)$/i.test(active.path) ? { ...active, language: 'cpp' } : active;
     return <Playground key={tab.id} tab={tab} session={session} native={native} navigation={navigation} />;
 }
 
@@ -61,7 +62,7 @@ function Playground({ tab, session, native, navigation }) {
     const [source, setSource] = useState(tab.text);
     const [position, setPosition] = useState(tab.position ?? 'line');
     const [expanded, setExpanded] = useState(new Set());
-    const mixed = !/\.(py|[cm]?js)$/i.test(tab.path ?? "");
+    const mixed = tab.language !== 'cpp' && !/\.(py|[cm]?js)$/i.test(tab.path ?? "");
     const { text, groups } = useOutput(source, position, tab.language, expanded, editingLine, mixed);
     const expandable = [...groups.keys()].filter(line => groups.get(line).parts.length > 1);
     const allExpanded = expandable.length > 0 && expandable.every(line => expanded.has(line));
