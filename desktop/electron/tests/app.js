@@ -88,5 +88,13 @@ await run(async (page, command) => {
     const output = page.locator('.output .cm-content');
     await expect(output).toContainText('hi');
     await expect(output).toContainText('42');
+    await command('New Tab');
+    await editor.click();
+    await page.keyboard.insertText(readFileSync('examples/running-total.playground', 'utf8'));
+    await expect(output.locator('.result-label')).toHaveCount(9, { timeout: 20000 });
+    for (const label of ['PY', 'JS', 'C++']) {
+        await expect(output).toContainText(label + ' 7');
+    }
+    console.log('PASS running totals in all three languages');
     console.log('PASS examples, source and call grouping, expand and collapse');
 }, ['--examples']);
