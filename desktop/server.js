@@ -20,8 +20,12 @@ const host = createServer((req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
     assets(req, res);
 });
-host.listen(0, '127.0.0.1', () => {
-    console.log('http://127.0.0.1:' + host.address().port + prefix);
-});
-process.stdin.resume();
-process.stdin.on('end', () => process.exit(0));
+export function start(ready) {
+    host.listen(0, '127.0.0.1', () => ready('http://127.0.0.1:' + host.address().port + prefix));
+}
+
+if (!process.versions.electron) {
+    start(console.log);
+    process.stdin.resume();
+    process.stdin.on('end', () => process.exit(0));
+}

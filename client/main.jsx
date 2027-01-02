@@ -9,7 +9,7 @@ import runningTotal from '../examples/running-total.playground?raw';
 import welcome from '../examples/welcome.txt?raw';
 
 const root = createRoot(document.getElementById('root'));
-const native = window.webkit?.messageHandlers?.workspace;
+const native = window.playground ?? window.webkit?.messageHandlers?.workspace;
 function render(session) {
     root.render(<StrictMode>
         <App session={session} native={native} />
@@ -17,7 +17,8 @@ function render(session) {
 }
 
 if (native) {
-    window.showWorkspace = render;
+    if (native.onTabs) native.onTabs(render);
+    else window.showWorkspace = render;
     native.postMessage({ action: 'ready', example: welcome + "\n" + starter });
 } else {
     const params = new URLSearchParams(location.search);

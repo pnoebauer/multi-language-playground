@@ -16,7 +16,9 @@
     "app": "bash desktop/build.sh",
     "app:examples": "open -n \"dist-mac/Multi-language Playground.app\" --args --examples",
     "dev:examples": "vite --open /?examples",
-    "test:app": "bash desktop/test.sh"
+    "test:app": "bash desktop/test.sh",
+    "app:electron": "bash desktop/build.sh electron",
+    "test:electron": "node desktop/electron/tests/app.js"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
@@ -34,6 +36,7 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
+    "@electron/packager": "20.3.1",
     "@eslint/js": "^10.0.1",
     "@lezer/common": "^1.5.7",
     "@lezer/highlight": "^1.2.5",
@@ -42,6 +45,7 @@
     "@types/react-dom": "^19.3.0",
     "@uiw/react-codemirror": "^4.25.14",
     "@vitejs/plugin-react": "^6.3.0",
+    "electron": "45.8.3",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

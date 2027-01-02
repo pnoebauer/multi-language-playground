@@ -72,3 +72,10 @@ also compare each section pixel for pixel with the same section running
 alone at the same position.
 
 Layout tests use CSS zoom, not browser preference changes.
+
+## Electron comparison on Apple silicon
+
+Follow the Mac setup above. Run `npm run app:electron` then `npm run test:electron`.
+
+The evaluation uses its own app identifier. Tests use temporary profiles.
+The default `npm run app` still builds Swift.
