@@ -18,7 +18,7 @@
     "dev:examples": "vite --open /?examples",
     "test:app": "bash desktop/test.sh",
     "app:tauri": "bash desktop/build.sh tauri",
-    "test:tauri": "node desktop/Tests/tauri.js"
+    "test:tauri": "node desktop/tauri/tests/app.js"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",

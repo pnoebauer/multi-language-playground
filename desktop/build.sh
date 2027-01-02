@@ -27,12 +27,12 @@ done
 iconutil -c icns "$icons" -o "$resources/Playground.icns"
 trash "$icons"
 if [[ ${1:-} == tauri ]]; then
-    mkdir -p src-tauri/icons
-    cp desktop/Resources/Icon.png src-tauri/icons/icon.png
-    mv "$resources/Playground.icns" src-tauri/icons/icon.icns
-    node_modules/.bin/tauri build --bundles app
+    mkdir -p desktop/tauri/icons
+    cp desktop/Resources/Icon.png desktop/tauri/icons/icon.png
+    mv "$resources/Playground.icns" desktop/tauri/icons/icon.icns
+    (cd desktop/tauri && ../../node_modules/.bin/tauri build --bundles app)
     name="Playground Tauri.app"
-    bundle="src-tauri/target/release/bundle/macos/$name"
+    bundle="desktop/tauri/target/release/bundle/macos/$name"
     ditto "$resources" "$bundle/Contents/Resources"
     trash "$app"
     app="$stage/$name"
