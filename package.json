@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test && playwright test --project=browser",
+    "test": "node --test '{client,server,shared,desktop}/**/__tests__/*.test.js' && playwright test --project=browser",
     "test:e2e": "playwright test --project=e2e",
     "check": "npm run lint && npm run build && npm test && npm run test:e2e",
     "runner": "node --watch server/server.js",

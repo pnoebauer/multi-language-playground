@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
     projects: [
-        { name: 'browser', testDir: './client', testMatch: '**/__tests__/*.spec.js' },
+        { name: 'browser', testDir: './client/__tests__/browser' },
         { name: 'e2e', testDir: './e2e' },
     ],
     outputDir: './e2e/test-results',

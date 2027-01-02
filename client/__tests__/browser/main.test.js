@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('Mac startup waits for the saved workspace before executing any code', async ({ page }) => {
     const runs = [];

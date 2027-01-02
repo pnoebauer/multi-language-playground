@@ -9,7 +9,7 @@ Actions workflow runs the same checks on pushes and pull requests.
 | --- | --- |
 | `npm run lint` | JavaScript and JSX |
 | `npm test` | Node tests plus isolated client tests in headless Chromium |
-| `node --test` | Library, parser, runner, server and language tool checks |
+| `npm test` | Library, parser, runner, server and language tool checks |
 | `npx playwright test --project=browser` | Client units that need React, CodeMirror or browser events |
 | `npm run test:e2e` | Chromium with an isolated Vite dev server and real loopback API |
 | `npx playwright test e2e/parity.spec.js` | Standalone versus mixed rendering |
@@ -19,13 +19,14 @@ Actions workflow runs the same checks on pushes and pull requests.
 - Look in a feature’s `__tests__/` for the matching source filename.
   For example, `node --test client/lib/__tests__/format.test.js` checks that
   a late formatter reply cannot erase newer typing.
-- `*.test.js` runs in Node. `client/**/*.spec.js` loads a unit in a browser
+- Node runs units in each feature’s `__tests__/*.test.js`. Playwright runs
+  `client/__tests__/browser/*.test.js` in Chromium
   using `client/__tests__/unit.html`. The app and startup specs exercise their
   immediate dependencies with a simulated Mac bridge.
-- `e2e/` runs the assembled playground. Keep expected PNGs in `e2e/snapshots/`.
+- `e2e/*.spec.js` runs the assembled playground. Keep expected PNGs in `e2e/snapshots/`.
   Playwright writes temporary results and failure screenshots to the ignored
   `e2e/test-results/` directory. CI collects PNGs there.
-- `desktop/Tests/` covers the Mac shell, files, workspace and private server.
+- `desktop/Tests/` covers the Mac shell, files and workspace. The private server test is in `desktop/__tests__/`.
   The language runners and Python tools are tested through their process interfaces.
 
 Name each test for one observable outcome. Use representative inputs, and
