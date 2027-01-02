@@ -29,3 +29,15 @@ test('a hung native program is stopped and a later section still runs', async ()
     assert.match(error.text, /timed out/);
     assert.equal(result.text, '42');
 });
+
+test('a declaration after an evaluated expression reports its own document line', async () => {
+    const [error] = await run('int z = 1;\n6 * 7;\nint bad = ;');
+    assert.equal(error.error, true);
+    assert.equal(error.line, 3);
+});
+
+test('an unfinished function cannot send the diagnostic outside the editor', async () => {
+    const [error] = await run('int sum(int n) {');
+    assert.equal(error.error, true);
+    assert.equal(error.line, 1);
+});

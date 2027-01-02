@@ -47,6 +47,8 @@ function program(code, start, marker) {
         } else {
             parts.push(text);
         }
+        const endLine = line + text.split('\n').length - 1;
+        parts.push('#line ' + endLine);
         offset = node.to;
     }
     parts.push(code.slice(offset), '}');
@@ -76,7 +78,11 @@ async function runProgram(directory, code, line, signal, timeout) {
         await execute('c++', ['-std=c++20', 'main.cpp', '-o', binary], { ...options, timeout: compileTimeout });
     } catch (error) {
         const diagnostic = error.stderr?.match(/main\.cpp:(\d+):\d+: (?:fatal )?error: (.+)/);
-        if (diagnostic) return [{ line: Number(diagnostic[1]), error: true, text: diagnostic[2] }];
+        if (diagnostic) {
+            const lastLine = line + code.split('\n').length - 1;
+            const sourceLine = Math.min(lastLine, Math.max(line, Number(diagnostic[1])));
+            return [{ line: sourceLine, error: true, text: diagnostic[2] }];
+        }
         const text = error.code === 'ENOENT' ? 'Install a C++20 compiler (Xcode Command Line Tools on Mac).'
             : error.killed ? 'Compilation timed out.' : error.stderr?.trim() || error.message;
         return [{ line, error: true, text }];
