@@ -4,7 +4,7 @@ import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { preserveOutputLines, resultHighlights } from '../resultHighlights.js';
 
-for (const [label, literal] of [['PY', 'True'], ['JS', 'true']]) {
+for (const [label, literal] of [['PY', 'True'], ['JS', 'true'], ['C++', 'true']]) {
     test(label + ' distinguishes strings from unquoted literals', () => {
         const doc = label + '  ["42", 42, ' + literal + ']';
         const groups = new Map([[1, { language: label, prefix: label + '  ', parts: [{ error: false }] }]]);

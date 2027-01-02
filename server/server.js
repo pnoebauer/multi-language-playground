@@ -1,3 +1,4 @@
+import { runCpp } from './runners/cpp.js';
 import { formatDocument } from './intelligence/format.js';
 import { analyze } from './intelligence/index.js';
 import { splitMixedSource } from '../shared/sections.js';
@@ -116,12 +117,16 @@ export function handleRequest(req, res) {
             }
             const split = splitMixedSource(source, payload.language, payload.mixed);
 
-            const [py, js] = await Promise.all([
+            const controller = new AbortController();
+            res.once('close', () => controller.abort());
+            const [py, js, cpp] = await Promise.all([
                 runProcess('python3', [path.join(ROOT, 'runners/python.py')], split.python),
                 runProcess(process.execPath, [path.join(ROOT, 'runners/javascript.js')], split.javascript),
+                runCpp(split.cpp, controller.signal, RUN_TIMEOUT_MS).catch(error =>
+                    ({ error: error.message, startLine: split.cpp[0]?.start })),
             ]);
 
-            sendJson(res, 200, { python: py, javascript: js });
+            if (!res.destroyed) sendJson(res, 200, { python: py, javascript: js, cpp });
         });
         return;
     }

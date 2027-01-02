@@ -1,6 +1,6 @@
 # Multi-language Playground
 
-A local React and CodeMirror editor runs trusted Python and JavaScript on each edit.
+A local React and CodeMirror editor runs trusted Python, JavaScript and C++ on each edit.
 Opening or restoring a file can execute it with the user's permissions. Keep execution
 local, preserve host and origin checks, and never expose the runner on a public host.
 
@@ -11,10 +11,10 @@ local, preserve host and origin checks, and never expose the runner on a public 
    history across tabs. Playground remounts for each active tab and coordinates
    CodeEditor and OutputPanel. Each pane owns its CodeMirror setup and styles.
 2. client/lib handles language switching, completion, formatting and navigation.
-   shared/sections.js parses mixed # [Python] and # [JavaScript] sections for both
+   shared/sections.js parses mixed # [Python], # [JavaScript] and # [C++] sections for both
    editor and server. Preserve original line numbers and single-language file handling.
 3. server/server.js accepts POST /run, /run/assist and /run/format. server/runners/ executes each
-   language separately with shared state across its sections in one run. server/intelligence/
+   language separately. Python and JavaScript share state within each language. C++20 sections are separate programs. server/intelligence/
    provides completion and formatting. Keep execution limits and failure reporting.
 4. useOutput submits edits through client/lib/api.js, which decodes runner events.
    formatOutput.js groups results and links by source line or call site. Use the event's
@@ -26,7 +26,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
 
 ## Work and verify
 
-- Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
+- Install a C++20 compiler. Use Node 22.13+ (22.x), Python 3.12 or 3.13. Run npm ci, python3 -m venv .venv,
   then .venv/bin/python -m pip install -r server/requirements.txt. npm start serves the editor and API together via Vite middleware.
 - Only server runtime modules belong in dependencies. Vite bundles client libraries from devDependencies. The Mac build installs production dependencies only.
 - Keep pure logic independent of React. Put focused behavior tests in the feature’s __tests__/ directory.

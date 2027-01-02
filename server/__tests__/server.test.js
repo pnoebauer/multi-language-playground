@@ -284,3 +284,13 @@ test('a Python process that exits without results leaves JavaScript running', as
     assert.match(results.python.error, /invalid results/);
     assert.deepEqual(byLine(results.javascript.stdout)[5], ['42']);
 });
+
+test('running totals retain independent class state in Python, JavaScript and C++', async () => {
+    const source = readFileSync('examples/running-total.playground', 'utf8');
+    const results = await run(source);
+    for (const language of ['python', 'javascript', 'cpp']) {
+        const rows = byLine(results[language].stdout);
+        assert.deepEqual(Object.values(rows), [['3'], ['2'], ['7']], language);
+        for (const line of Object.keys(rows)) assert.match(source.split('\n')[line - 1], /^total\.add/);
+    }
+});
