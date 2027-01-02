@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.js';
 for (const [name, language, text, output] of [
     ['main.py', 'python', '# [JavaScript]\nprint(6*7)', 'PY 42'],
     ['main.js', 'javascript', 'const s = `\n# [Python]\n`;\n6*7;', 'JS 42'],
-    ['main.cpp', 'cpp', 'int twice(int x) { return 2 * x; }\ntwice(21);', 'C++ 42'],
+    ['main.cpp', 'python', 'int twice(int x) { return 2 * x; }\ntwice(21);', 'C++ 42'],
     ['mixed.playground', 'python', '# [JavaScript]\n6*7;', 'JS 42'],
 ]) {
     test(name + ' respects file type for execution and markers', async ({ page, appURL }) => {

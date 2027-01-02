@@ -10,8 +10,8 @@ Both runners resume at the next top-level statement after ordinary runtime error
 A failed loop or function call ends at the error. Syntax errors and JavaScript
 declaration failures stop the affected section. Later sections still run.
 Click a code line number to jump to the expression, or a call line number to jump to its caller.
-Each edit starts a fresh run. Each language has a two-second execution
-limit across its sections. Python and JavaScript have separate namespaces.
+Each edit starts a fresh run. Python and JavaScript each have a two-second execution
+limit across their sections. Python and JavaScript have separate namespaces.
 JavaScript runs as a script in a Node VM without browser DOM or module imports.
 
 | Action | macOS | Linux / Windows |

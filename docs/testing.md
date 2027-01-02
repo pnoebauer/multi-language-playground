@@ -1,6 +1,6 @@
 # Testing
 
-Follow the [local setup](../README.md#run-locally) through the Python dependency
+Install a C++20 compiler and follow the [local setup](../README.md#run-locally) through the Python dependency
 installation, then run `npx playwright install --only-shell chromium` once.
 Use `npm run check` to run lint, Node tests and Playwright. The GitHub
 Actions workflow runs the same checks on pushes and pull requests.
@@ -9,7 +9,6 @@ Actions workflow runs the same checks on pushes and pull requests.
 | --- | --- |
 | `npm run lint` | JavaScript and JSX |
 | `npm test` | Node tests plus isolated client tests in headless Chromium |
-| `npm test` | Library, parser, runner, server and language tool checks |
 | `npx playwright test --project=browser` | Client units that need React, CodeMirror or browser events |
 | `npm run test:e2e` | Chromium with an isolated Vite dev server and real loopback API |
 | `npx playwright test e2e/parity.spec.js` | Standalone versus mixed rendering |
