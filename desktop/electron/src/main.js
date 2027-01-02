@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu } from 'electron';
 import { join } from 'node:path';
 import process from 'node:process';
-import { start } from '../server.js';
+import { start } from '../../server.js';
 import { workspace } from './workspace.js';
 
 const root = app.getAppPath();

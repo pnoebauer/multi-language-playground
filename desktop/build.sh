@@ -26,8 +26,9 @@ done
 iconutil -c icns "$icons" -o "$resources/Playground.icns"
 trash "$icons"
 if [[ ${1:-} == electron ]]; then
-    cp -R desktop/electron "$resources/desktop/"
-    npm pkg set --prefix "$resources" main=desktop/electron/main.js
+    mkdir "$resources/desktop/electron"
+    cp -R desktop/electron/src "$resources/desktop/electron/"
+    npm pkg set --prefix "$resources" main=desktop/electron/src/main.js
     name="Playground Evaluation"
     node_modules/.bin/electron-packager "$resources" "$name" --out="$stage" \
       --electron-version="$(node -p "require('electron/package.json').version")" \

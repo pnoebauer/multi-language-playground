@@ -18,7 +18,7 @@
     "dev:examples": "vite --open /?examples",
     "test:app": "bash desktop/test.sh",
     "app:electron": "bash desktop/build.sh electron",
-    "test:electron": "node desktop/Tests/electron.js"
+    "test:electron": "node desktop/electron/tests/app.js"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
