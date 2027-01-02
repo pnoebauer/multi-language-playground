@@ -39,6 +39,14 @@ try {
     writeFileSync(session, JSON.stringify(state));
     await launchUntil(result);
     assert.equal(readFileSync(result, 'utf8'), '42');
+    const total = join(home, 'total');
+    const example = readFileSync('examples/running-total.playground', 'utf8');
+    state.tabs[0].text = example.replace('# [C++]', '# [C++]\n#include <fstream>')
+        + 'std::ofstream saved(' + JSON.stringify(total) + ');\nsaved << total.add(0);';
+    writeFileSync(session, JSON.stringify(state));
+    await launchUntil(total);
+    assert.equal(readFileSync(total, 'utf8'), '7');
+    console.log('PASS compiled running total from a mixed draft');
     const examples = join(data, 'examples.json');
     await launchUntil(examples, '--examples');
     assert.match(JSON.parse(readFileSync(examples)).tabs[0].text, /JavaScript/);
