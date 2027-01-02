@@ -55,6 +55,7 @@ and switching output modes work without a running development server.
 Open [Python](../e2e/snapshots/python.png), [JavaScript](../e2e/snapshots/javascript.png)
 or [mixed](../e2e/snapshots/mixed.png) to review the code and results side by side.
 
+Check the [three-language running total](../e2e/snapshots/running-total.png) for aligned method calls.
 Compare [expanded source lines](../e2e/snapshots/expanded-source.png) and
 [expanded call sites](../e2e/snapshots/expanded-call.png). The same greetings
 move between the print statements and their callers. Both links must still
@@ -63,7 +64,7 @@ point to the same lines.
 Playwright compares screenshot pixels against tracked PNGs on macOS and Linux.
 Linux baselines live in `e2e/snapshots/linux/`. Missing images fail the test.
 For intentional changes run
-`npx playwright test e2e/parity.spec.js e2e/disclosures.spec.js --update-snapshots=all` on the target platform,
+`npx playwright test e2e/parity.spec.js e2e/disclosures.spec.js e2e/cpp.spec.js --update-snapshots=all` on the target platform,
 inspect the images and rerun without the update flag.
 
 CI uploads failures and image diffs as `playground-screenshots`. On both platforms, tests
