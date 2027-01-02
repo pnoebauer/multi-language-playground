@@ -1,0 +1,10 @@
+{
+  "productName": "Playground Tauri",
+  "version": "0.1.0",
+  "identifier": "local.pnoebauer.playground.tauri",
+  "app": { "windows": [] },
+  "bundle": {
+    "targets": ["app"],
+    "icon": ["icons/icon.icns"]
+  }
+}
