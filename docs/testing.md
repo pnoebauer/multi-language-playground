@@ -26,7 +26,7 @@ Actions workflow runs the same checks on pushes and pull requests.
 - `e2e/*.spec.js` runs the assembled playground. Keep expected PNGs in `e2e/snapshots/`.
   Playwright writes temporary results and failure screenshots to the ignored
   `e2e/test-results/` directory. CI collects PNGs there.
-- `desktop/Tests/` covers the Mac shell, files and workspace. The private server test is in `desktop/__tests__/`.
+- `desktop/swift/tests/` covers the Mac shell, files and workspace. The private server test is in `desktop/__tests__/`.
   The language runners and Python tools are tested through their process interfaces.
 
 Name each test for one observable outcome. Use representative inputs, and

@@ -21,7 +21,7 @@ local, preserve host and origin checks, and never expose the runner on a public 
    error flag for highlighting. Changing modes moves results without changing link wording
    or targets. Preserve individual iteration selection. useScrollSync coordinates scrolling
    while disclosures.js supplies matching spacers only when synced.
-5. desktop/Sources hosts WKWebView in Swift and serves built assets with a private local Node
+5. desktop/swift/src hosts WKWebView in Swift and serves built assets with a private local Node
    server. Preserve unsaved drafts, cursor, scroll, output mode and active tab on restore.
 
 ## Work and verify
