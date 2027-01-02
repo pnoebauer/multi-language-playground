@@ -39,7 +39,7 @@ if [[ ${1:-} == tauri ]]; then
     mv "$bundle" "$app"
 else
     cp desktop/Resources/Info.plist "$app/Contents/"
-    swiftc desktop/Sources/*.swift -o "$app/Contents/MacOS/Playground"
+    swiftc desktop/swift/src/*.swift -o "$app/Contents/MacOS/Playground"
 fi
 codesign --force --sign - "$app"
 codesign --verify "$app"

@@ -2,22 +2,23 @@
 
 ## Sections
 
-Start a section with `# [Python]` or `# [JavaScript]`. Legacy markers such as
+Start a section with `# [Python]`, `# [JavaScript]` or `# [C++]`. Legacy markers such as
 `#%% py` and `#%% js` still work. Code before the first marker uses the initial tab language.
 
-Each language shares its variables across sections within one run.
+Python and JavaScript each share their variables across sections within one run.
 Both runners resume at the next top-level statement after ordinary runtime errors.
 A failed loop or function call ends at the error. Syntax errors and JavaScript
 declaration failures stop the affected section. Later sections still run.
 Click a code line number to jump to the expression, or a call line number to jump to its caller.
-Each edit starts a fresh run. Each language has a two-second execution
-limit across its sections. Python and JavaScript have separate namespaces.
+Each edit starts a fresh run. Python and JavaScript each have a two-second execution
+limit across their sections. Python and JavaScript have separate namespaces.
 JavaScript runs as a script in a Node VM without browser DOM or module imports.
 
 | Action | macOS | Linux / Windows |
 | --- | --- | --- |
 | Toggle Python marker | Cmd+Option+1 | Ctrl+Alt+1 |
 | Toggle JavaScript marker | Cmd+Option+2 | Ctrl+Alt+2 |
+| Toggle C++ marker | Cmd+Option+3 | Ctrl+Alt+3 |
 | Format document with Black and Prettier | Option+Shift+F | Alt+Shift+F |
 | Check syntax and trailing whitespace | Cmd+Option+F | Ctrl+Alt+F |
 | Toggle comment | Cmd+/ | Ctrl+/ |
@@ -107,3 +108,23 @@ Use File → Open Examples for a new example tab. Run `npm run app:examples`
 after building for a separate example session. For Vite, append `?examples` to the local URL.
 Run `npm run test:app` after building to exercise three native launches
 with isolated temporary files. The test substitutes paths for file pickers.
+
+## C++20
+
+Open a trusted `.cpp`, `.cc` or `.cxx` file, or press Cmd+Option+3 in a playground.
+Each C++ section compiles independently. Put functions, classes and includes first,
+then use semicolon-terminated expressions. For example:
+
+```cpp
+int twice(int x) { return 2 * x; }
+twice(21);
+```
+
+A snippet displays streamable results and standard output beside each top-level call.
+Both output modes use that call line. A program with its own `main()` runs as written,
+with output grouped at the start of the program. Compiler errors link to the reported line.
+Formatting and signature help remain Python and JavaScript features.
+
+The runner uses the system `c++` command, allows 15 seconds to compile and two seconds
+to run each program, and removes its temporary directory. Native code runs with your
+account permissions. Only open files you trust.

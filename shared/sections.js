@@ -1,7 +1,9 @@
-export const markerPattern = /^[ \t]*#[ \t]*(?:%%[ \t]*(python|py|javascript|js)|\[(python|javascript)\](?:[ \t]+.*)?)[ \t]*$/gim;
+export const markerPattern = /^[ \t]*#[ \t]*(?:%%[ \t]*(python|py|javascript|js|cpp|c\+\+)|\[(python|javascript|cpp|c\+\+)\](?:[ \t]+.*)?)[ \t]*$/gim;
 
 export function languageOf(marker) {
-    return (marker[1] ?? marker[2]).toLowerCase().startsWith('py') ? 'python' : 'javascript';
+    const name = (marker[1] ?? marker[2]).toLowerCase();
+    if (name === 'cpp' || name === 'c++') return 'cpp';
+    return name.startsWith('py') ? 'python' : 'javascript';
 }
 
 const singleMarker = new RegExp(markerPattern.source, 'i');
@@ -12,9 +14,9 @@ export function sectionLanguage(text) {
 }
 
 export function splitMixedSource(source, initial, mixed = true) {
-    const sections = { python: [], javascript: [] };
+    const sections = { python: [], javascript: [], cpp: [] };
     let current;
-    if (initial === 'python' || initial === 'javascript') {
+    if (Object.hasOwn(sections, initial)) {
         current = { start: 1, lines: [] };
         sections[initial].push(current);
     }

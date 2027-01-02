@@ -14,7 +14,7 @@ export default defineConfig({
       configureServer: mountApi,
       configurePreviewServer: mountApi,
       handleHotUpdate({ file, server }) {
-        if (!file.endsWith('/runners/python.py') && !file.endsWith('/runners/javascript.js')) return
+        if (!file.includes('/server/runners/') || file.includes('/__tests__/')) return
         server.ws.send({ type: 'custom', event: 'playground:rerun' })
         return []
       },
@@ -24,7 +24,10 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'editor', test: /@codemirror\/(view|state|language|commands)\// }],
+          groups: [
+            { name: 'editor', test: /@codemirror\/(view|state|language|commands)\// },
+            { name: 'grammars', test: /@lezer\/(cpp|javascript|python)\// },
+          ],
         },
       },
     },

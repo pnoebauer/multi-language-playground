@@ -1,4 +1,3 @@
-import process from 'node:process';
 import { test, expect, edit } from './fixtures.js';
 
 const example = `# [Python]
@@ -21,7 +20,7 @@ greet("Lin");
 test.use({ viewport: { width: 1260, height: 530 } });
 
 for (const mode of ['Source line', 'Call site']) {
-    test('expanded results by ' + mode, async ({ page, appURL }, info) => {
+    test('expanded results by ' + mode, async ({ page, appURL }) => {
         await page.goto(appURL);
         await edit(page, example);
         await page.getByRole('combobox').selectOption({ label: mode });
@@ -29,7 +28,6 @@ for (const mode of ['Source line', 'Call site']) {
         await page.getByRole('heading').click();
         await expect(page.locator('.output-details:visible').filter({ hasText: /Hello|Bye/ })).toHaveCount(4);
         const file = mode === 'Source line' ? 'expanded-source.png' : 'expanded-call.png';
-        if (process.platform === 'darwin') await expect(page).toHaveScreenshot(file);
-        else await page.screenshot({ path: info.outputPath(file) });
+        expect(await page.screenshot({ caret: 'hide' })).toMatchSnapshot(file);
     });
 }

@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { platform } from 'node:os';
 import { test, expect, edit } from './fixtures.js';
 
 const mixed = readFileSync('examples/batch.txt', 'utf8').trimEnd();
@@ -21,7 +20,7 @@ for (const [name, source, count] of [
     ['javascript', javascript.join('\n\n'), 3],
     ['mixed', mixed, 6],
 ]) {
-    test(name + ' visual snapshot', async ({ page, appURL }, info) => {
+    test(name + ' visual snapshot', async ({ page, appURL }) => {
         await page.goto(appURL);
         await render(page, source, count);
         const lastLine = await page.locator('.source .cm-line').last().boundingBox();
@@ -29,12 +28,7 @@ for (const [name, source, count] of [
             x: 0, y: 0, width: page.viewportSize().width,
             height: Math.ceil(lastLine.y + 2 * lastLine.height),
         };
-        const file = name + '.png';
-        if (platform() === 'darwin') {
-            await expect(page).toHaveScreenshot(file, { clip });
-        } else {
-            await page.screenshot({ path: info.outputPath(file), clip });
-        }
+        expect(await page.screenshot({ clip, caret: 'hide' })).toMatchSnapshot(name + '.png');
     });
 }
 

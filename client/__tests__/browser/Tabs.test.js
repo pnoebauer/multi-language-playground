@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('saving the active tab clears its dot without hiding unsaved edits in another tab', async ({ page }) => {
     await page.evaluate(async () => {

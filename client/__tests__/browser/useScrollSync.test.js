@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('resuming sync moves output to the source without reporting a user scroll', async ({ page }) => {
     await page.evaluate(async () => {

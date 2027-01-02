@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 async function showToolbar(page, props) {
     await page.evaluate(async options => {

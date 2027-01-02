@@ -6,6 +6,7 @@ export async function formatDocument(source, initial, mixed) {
     const sections = splitMixedSource(source, initial, mixed);
     const result = source.split('\n');
     for (const [language, blocks] of Object.entries(sections)) {
+        if (language === 'cpp') continue;
         for (const { start, lines } of blocks) {
             if (!lines.some(line => line.trim())) continue;
             const code = lines.join('\n');

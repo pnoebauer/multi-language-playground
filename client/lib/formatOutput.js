@@ -22,7 +22,7 @@ export function formatOutput(source, data, position = 'line', expanded = new Set
     const current = source.split('\n');
     const previous = previousSource === source ? current : previousSource.split('\n');
     const lines = current.map(() => []);
-    for (const [language, result] of [['PY', data.python], ['JS', data.javascript]]) {
+    for (const [language, result] of [['PY', data.python], ['JS', data.javascript], ['C++', data.cpp]]) {
         if (!result) continue;
         const entries = result.error
             ? [{ line: result.startLine ?? 1, error: true, text: 'Error: ' + result.error }]

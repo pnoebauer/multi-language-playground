@@ -10,9 +10,11 @@ import { keymap } from '@codemirror/view';
 import { languageOf, markerPattern, sectionLanguage } from '../../shared/sections.js';
 import { defineLanguageFacet, indentNodeProp, Language, languageDataProp } from '@codemirror/language';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
+import { cpp, cppLanguage } from '@codemirror/lang-cpp';
 import { python, pythonLanguage } from '@codemirror/lang-python';
 import { NodeType, Parser, Tree } from '@lezer/common';
 
+const languages = { python: pythonLanguage, javascript: javascriptLanguage, cpp: cppLanguage };
 const data = defineLanguageFacet();
 const documentType = NodeType.define({
     id: 0, name: 'Playground', top: true,
@@ -54,7 +56,7 @@ class PlaygroundParser extends Parser {
                     return new Tree(documentType, children, positions, end);
                 }
                 const to = Math.min(markers[++index]?.index ?? end, end);
-                const language = (marker.initial ?? languageOf(marker)) === 'python' ? pythonLanguage : javascriptLanguage;
+                const language = languages[marker.initial ?? languageOf(marker)];
                 const section = text.slice(marker.index, to);
                 const code = marker.initial || language === pythonLanguage ? section : section.replace(/#./, '//');
                 positions.push(marker.index);
@@ -67,7 +69,7 @@ class PlaygroundParser extends Parser {
 
 export const playgroundLanguage = new Language(data, new PlaygroundParser());
 
-function toggleSection(language) {
+function toggleSection(language, id = language.toLowerCase()) {
     return view => {
         const { doc, selection } = view.state;
         const line = doc.lineAt(selection.main.head);
@@ -77,7 +79,7 @@ function toggleSection(language) {
         const body = line.text.slice(indent);
         const prefix = existing ? body.match(/^#.*?\] ?/)?.[0] ?? body : '';
         const header = '# [' + language + ']';
-        const insert = existing === language.toLowerCase()
+        const insert = existing === id
             ? ''
             : header + (body.length > prefix.length ? ' ' : '');
 
@@ -93,6 +95,7 @@ function toggleSection(language) {
 export const sectionKeys = keymap.of([
     { key: 'Mod-Alt-1', run: toggleSection('Python') },
     { key: 'Mod-Alt-2', run: toggleSection('JavaScript') },
+    { key: 'Mod-Alt-3', run: toggleSection('C++', 'cpp') },
 ]);
 
 
@@ -104,6 +107,7 @@ export const editorExtensions = (initial, mixed = true) => [
     goToDefinition,
     python().support,
     javascript().support,
+    cpp().support,
     signatureHelp,
     autocompletion({ interactionDelay: 0, filterStrict: true, override: [suggest] }),
     Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }])),

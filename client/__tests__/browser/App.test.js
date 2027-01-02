@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('changing the output mode preserves the active draft when notifying the Mac app', async ({ page }) => {
     await page.route('**/run', route => route.fulfill({ json: {} }));

@@ -1,11 +1,13 @@
 import { EditorState } from '@codemirror/state';
+import { cppLanguage } from '@codemirror/lang-cpp';
 import { javascriptLanguage } from '@codemirror/lang-javascript';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { Decoration, EditorView } from '@codemirror/view';
 import { highlightCode, highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 
-const languages = { PY: pythonLanguage, JS: javascriptLanguage };
+const languages = { PY: pythonLanguage, JS: javascriptLanguage, 'C++': cppLanguage };
 const labels = {
+    'C++': Decoration.mark({ class: 'result-label cpp', attributes: { title: 'C++' } }),
     PY: Decoration.mark({ class: 'result-label python', attributes: { title: 'Python' } }),
     JS: Decoration.mark({ class: 'result-label javascript', attributes: { title: 'JavaScript' } }),
 };

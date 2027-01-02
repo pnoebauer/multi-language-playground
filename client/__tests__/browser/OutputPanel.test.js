@@ -1,4 +1,4 @@
-import { test, expect } from '../../__tests__/fixtures.js';
+import { test, expect } from '../fixtures.js';
 
 test('the code and call links jump to different lines for the same output', async ({ page }) => {
     await page.evaluate(async () => {
