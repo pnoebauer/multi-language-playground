@@ -16,7 +16,7 @@ test('the third shortcut toggles C++ without adding a line or losing the title',
     }
 });
 
-test('the same running total stays beside each method call in all three languages', async ({ page }, info) => {
+test('the same running total stays beside each method call in all three languages', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 910 });
     await edit(page, example);
     await page.getByRole('heading').click();
@@ -29,7 +29,7 @@ test('the same running total stays beside each method call in all three language
         const code = await page.locator('.source .cm-line').nth(line).boundingBox();
         expect((await output.nth(line).boundingBox()).y).toBeCloseTo(code.y, 1);
     }
-    await page.screenshot({ caret: 'hide', path: info.outputPath('running-total.png') });
+    expect(await page.screenshot({ caret: 'hide' })).toMatchSnapshot('running-total.png');
 });
 
 test('a C++ compile failure does not suppress Python, JavaScript or the next C++ section', async ({ page }) => {
